@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trình tạo banner AI</title>
+    <meta
+      name="description"
+      content="Trình tạo banner AI giúp bạn chọn loại banner và tạo prompt sáng tạo chuyên nghiệp."
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="home-page" data-page="home">
+    <div class="page-shell">
+      <header class="topbar home-header">
+        <div class="brand-block">
+          <div class="brand-mark-wrap">
+            <img src="assets/brand-mark.svg" alt="Trình tạo banner AI" class="brand-mark" />
+          </div>
+          <div>
+            <p class="eyebrow">Studio sáng tạo AI</p>
+            <h1>Trình tạo banner AI</h1>
+          </div>
+        </div>
+        <div class="status-pill"><span class="live-dot"></span>Công cụ tạo prompt sẵn sàng</div>
+      </header>
+
+      <main class="home-main">
+        <section class="intro-panel">
+          <div class="intro-copy">
+            <p class="kicker">Định hướng sáng tạo • hệ thống prompt chiến dịch</p>
+            <h2>Tạo concept banner cao cấp cho mọi câu chuyện thương hiệu.</h2>
+            <p>
+              Chọn một loại banner phù hợp, điền brief thương hiệu và hệ thống sẽ tạo ra prompt
+              thiết kế chuyên nghiệp theo framework creative direction chuẩn agency.
+            </p>
+          </div>
+
+          <div class="intro-stats">
+            <div>
+              <strong>12</strong>
+              <span>Loại banner</span>
+            </div>
+            <div>
+              <strong>AI</strong>
+              <span>Logic prompt</span>
+            </div>
+            <div>
+              <strong>Sẵn sàng</strong>
+              <span>Cho API hình ảnh</span>
+            </div>
+          </div>
+        </section>
+
+        <div class="creative-workspace-split">
+        <section class="creative-starter" id="creativeStarter">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Khu vực sáng tạo</p>
+              <h3>Khởi tạo sáng tạo AI</h3>
+            </div>
+            <span class="micro-label">Prompt có thể chỉnh sửa</span>
+          </div>
+
+          <div class="creative-starter-panel">
+            <div class="creative-starter-intro">
+              <p class="creative-starter-label">PROMPT KHỞI TẠO SÁNG TẠO</p>
+              <p class="creative-starter-hint">
+                Điền thông tin bên dưới, hệ thống sẽ tạo prompt gợi ý cho bạn.
+              </p>
+            </div>
+
+            <form id="creativeStarterForm" class="cs-form" autocomplete="off">
+              <div class="cs-form-grid">
+                <div>
+                  <label for="csBrand">Thương hiệu</label>
+                  <input id="csBrand" type="text" placeholder="VD: Lumin Studio" />
+                </div>
+
+                <div>
+                  <label for="csProduct">Sản phẩm / Chủ thể</label>
+                  <input id="csProduct" type="text" placeholder="VD: Máy xay sinh tố mini" />
+                </div>
+
+                <div>
+                  <label for="csSize">Kích thước banner</label>
+                  <input id="csSize" type="text" value="1920 × 700 px" />
+                </div>
+
+                <div>
+                  <label for="csAudience">Đối tượng khách hàng</label>
+                  <input id="csAudience" type="text" placeholder="VD: Người trẻ năng động, yêu lối sống lành mạnh" />
+                </div>
+
+                <div class="cs-full">
+                  <label for="csMessage">Thông điệp chính</label>
+                  <input id="csMessage" type="text" placeholder="VD: Năng lượng mới cho ngày bận rộn" />
+                </div>
+
+                <div class="cs-full">
+                  <label for="csGoal">Mục tiêu banner</label>
+                  <input id="csGoal" type="text" placeholder="VD: Tăng nhận diện thương hiệu, thúc đẩy click vào trang sản phẩm" />
+                </div>
+
+                <div class="cs-full">
+                  <label for="csNotes">Ý tưởng / ghi chú thêm (tuỳ chọn)</label>
+                  <textarea id="csNotes" placeholder="VD: Tông màu xanh dương - trắng, phong cách tối giản..."></textarea>
+                </div>
+              </div>
+
+              <label class="cs-checkbox-row" for="csDetailToggle">
+                <input id="csDetailToggle" type="checkbox" />
+                Thêm hướng dẫn creative direction chi tiết (art direction, lighting, composition...)
+              </label>
+            </form>
+
+            <p class="creative-starter-label creative-starter-label-secondary">
+              PROMPT ĐƯỢC TẠO
+            </p>
+
+            <textarea
+              id="creativeStarterInput"
+              class="creative-starter-textarea"
+              spellcheck="false"
+              placeholder="Bấm “Tạo Prompt” để tạo prompt từ thông tin bạn vừa điền — bạn vẫn có thể chỉnh sửa trực tiếp ở đây trước khi copy."
+              aria-label="Creative starter prompt preview"
+            ></textarea>
+
+            <div class="creative-starter-actions">
+              <button id="csRestoreBtn" class="secondary-btn" type="button">
+                ↻ Khôi phục Form
+              </button>
+              <button id="csCopyBtn" class="secondary-btn" type="button">
+                📋 Copy Prompt
+              </button>
+              <button id="csCreateBtn" class="primary-btn" type="button">
+                ✦ Tạo Prompt
+              </button>
+            </div>
+
+            <p class="creative-starter-note">
+              Prompt được tạo sẽ dùng làm <strong>creative input</strong> khi bạn chọn một loại
+              banner bên dưới. Bạn có thể chỉnh sửa trực tiếp trước khi copy hoặc tạo.
+            </p>
+
+            <div id="csToast" class="toast" aria-live="polite"></div>
+          </div>
+          <section class="prompt-engine-activity" id="promptEngineActivity" aria-live="polite">
+          <div class="prompt-engine-activity-head">
+            <div>
+              <p class="eyebrow">PROMPT ENGINE ACTIVITY</p>
+              <h4 id="promptEngineActivityTitle">Waiting for your brief</h4>
+            </div>
+            <span id="promptEngineActivityState" class="engine-state state-idle">IDLE</span>
+          </div>
+          <div class="prompt-engine-status-row">
+            <span id="promptEngineActivityDot" class="engine-status-dot"></span>
+            <p id="promptEngineActivityMessage">Điền brief hoặc chỉnh sửa prompt để bắt đầu.</p>
+          </div>
+          <div class="engine-progress" aria-hidden="true" hidden>
+            <span id="engineProgressBar"></span>
+          </div>
+          </section>
+        </section>
+
+
+        <div class="creative-direction-column">
+        <section class="ai-direction-panel" id="aiCreativeDirection">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Định hướng sáng tạo AI</p>
+              <h3>Định hướng sáng tạo</h3>
+            </div>
+            <div class="direction-heading-actions">
+              <span id="directionConfidence" class="confidence-badge">Độ tin cậy cao</span>
+              <button id="regenerateDirectionBtn" class="secondary-btn compact-btn" type="button">
+                ↻ Tạo lại
+              </button>
+            </div>
+          </div>
+
+          <div class="direction-grid">
+            <article class="direction-card direction-big-idea">
+              <span class="direction-label">Ý TƯỞNG LỚN</span>
+              <h4 id="directionBigIdea">—</h4>
+            </article>
+
+            <article class="direction-card">
+              <span class="direction-label">CẢM XÚC & SẮC THÁI</span>
+              <p id="directionMood">—</p>
+            </article>
+
+            <article class="direction-card direction-wide">
+              <span class="direction-label">ĐỊNH HƯỚNG HÌNH ẢNH</span>
+              <p id="directionVisual">—</p>
+            </article>
+
+            <article class="direction-card">
+              <span class="direction-label">BỐ CỤC</span>
+              <p id="directionComposition">—</p>
+            </article>
+
+            <article class="direction-card">
+              <span class="direction-label">ÁNH SÁNG</span>
+              <p id="directionLighting">—</p>
+            </article>
+
+            <article class="direction-card">
+              <span class="direction-label">KIỂU CHỮ</span>
+              <p id="directionTypography">—</p>
+            </article>
+          </div>
+
+          <p id="directionStatus" class="direction-status">
+            Direction được suy ra từ creative brief hiện tại.
+          </p>
+        </section>
+
+        <section class="ai-recommendation-panel" id="bannerRecommendation" hidden>
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">AI Recommendation</p>
+              <h3>Chọn hướng banner phù hợp nhất</h3>
+            </div>
+            <span class="micro-label">Phù hợp - Lựa chọn tốt nhất</span>
+          </div>
+
+          <div id="recommendationContent"></div>
+        </section>
+        </div>
+        </div>
+
+
+        <div class="post-workspace-split">
+        <section class="workspace-tools" id="workspaceTools">
+          <div class="workspace-tool-card">
+            <div class="workspace-tool-head">
+              <div><p class="eyebrow">Khu vực làm việc</p><h3>Không gian concept</h3></div>
+              <span id="workspaceSaveStatus" class="micro-label">Tự động lưu trên thiết bị</span>
+            </div>
+            <div class="workspace-tool-actions">
+              <button id="saveConceptBtn" class="secondary-btn" type="button">＋ Lưu concept</button>
+              <button id="viewHistoryBtn" class="secondary-btn" type="button">Lịch sử</button>
+              <button id="exportConceptBtn" class="secondary-btn" type="button">Xuất JSON</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="decision-catalogue-area" id="decisionCatalogueArea">
+          <div class="advanced-actions" id="advancedActions">
+            <div class="decision-actions-title">
+              <p class="eyebrow">Hỗ trợ quyết định</p>
+              <span class="micro-label">Tinh chỉnh lựa chọn banner</span>
+            </div>
+            <div class="decision-actions-buttons">
+              <button id="whyNotBtn" class="secondary-btn" type="button">Vì sao không chọn các loại khác?</button>
+              <button id="shareConceptBtn" class="secondary-btn" type="button">Chia sẻ concept</button>
+              <label class="secondary-btn file-btn">Nhập concept
+                <input id="importConceptInput" type="file" accept=".json,application/json" hidden />
+              </label>
+            </div>
+          </div>
+
+          <div class="why-not-panel" id="whyNotPanel" hidden></div>
+
+          <section class="history-panel" id="historyPanel" hidden>
+            <div class="section-heading">
+              <div><p class="eyebrow">Concept đã lưu</p><h3>Lịch sử gần đây</h3></div>
+              <button id="clearHistoryBtn" class="link-button" type="button">Xóa lịch sử</button>
+            </div>
+            <div id="historyList" class="history-list"></div>
+          </section>
+
+        </section>
+        </div>
+
+          <section class="catalogue">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">12 loại banner</p>
+              <h3>Chọn concept banner</h3>
+            </div>
+            <span class="micro-label">Nhấn vào thẻ bất kỳ</span>
+          </div>
+
+          <div class="card-grid">
+            <a class="banner-card hero" href="banner.html?type=hero" data-type="hero">
+              <div class="card-visual card-visual-hero">
+                <span class="shape shape-one"></span>
+                <span class="shape shape-two"></span>
+                <span class="shape shape-three"></span>
+              </div>
+              <div class="card-copy">
+                <div class="card-topline">
+                  <span class="card-number">01</span>
+                  <span class="card-tag">Editorial</span>
+                </div>
+                <h4>Hero Banner</h4>
+                <p>Dùng làm banner chủ đạo cho trang chủ hoặc landing page, giúp giới thiệu nhanh tinh thần thương hiệu, thông điệp chiến dịch và điểm nhấn thị giác quan trọng nhất.</p>
+                <span class="card-action">Tạo banner</span>
+              </div>
+            </a>
+
+            <a class="banner-card product" href="banner.html?type=product" data-type="product">
+              <div class="card-visual card-visual-product">
+                <span class="shape shape-one"></span>
+                <span class="shape shape-two"></span>
+                <span class="shape shape-three"></span>
+              </div>
+              <div class="card-copy">
+                <div class="card-topline">
+                  <span class="card-number">02</span>
+                  <span class="card-tag">Product focus</span>
+                </div>
+                <h4>Product Banner</h4>
+                <p>Phù hợp khi cần tập trung bán một sản phẩm cụ thể, làm nổi bật tính năng, chất liệu, thiết kế và lợi ích chính để tăng tỉ lệ click hoặc chuyển đổi.</p>
+                <span class="card-action">Bắt đầu</span>
+              </div>
+            </a>
+
+            <a class="banner-card sale" href="banner.html?type=sale" data-type="sale">
+              <div class="card-visual card-visual-sale">
+                <span class="shape shape-one"></span>
+                <span class="shape shape-two"></span>
+                <span class="shape shape-three"></span>
+              </div>
+              <div class="card-copy">
+                <div class="card-topline">
+                  <span class="card-number">03</span>
+                  <span class="card-tag">Offer</span>
+                </div>
+                <h4>Promotion / Sale</h4>
+                <p>Lý tưởng cho chiến dịch giảm giá, flash sale hoặc ưu đãi có thời hạn, giúp người xem nhìn thấy mức lợi ích ngay lập tức và hành động nhanh.</p>
+                <span class="card-action">Tạo banner</span>
+              </div>
+            </a>
+
+            <a class="banner-card collection" href="banner.html?type=collection" data-type="collection">
+              <div class="card-visual card-visual-collection">
+                <span class="shape shape-one"></span>
+                <span class="shape shape-two"></span>
+                <span class="shape shape-three"></span>
+              </div>
+              <div class="card-copy">
+                <div class="card-topline">
+                  <span class="card-number">04</span>
+                  <span class="card-tag">Curated</span>
+                </div>
+                <h4>Collection Banner</h4>
+                <p>Dùng để giới thiệu nhiều sản phẩm trong cùng một bộ sưu tập theo một concept thống nhất, giúp khách hàng cảm nhận đầy đủ phong cách và câu chuyện của dòng sản phẩm.</p>
+                <span class="card-action">Tạo banner</span>
+              </div>
+            </a>
+
+            <a class="banner-card brand" href="banner.html?type=brand" data-type="brand">
+              <div class="card-visual card-visual-brand">
+                <span class="shape shape-one"></span>
+                <span class="shape shape-two"></span>
+                <span class="shape shape-three"></span>
+              </div>
+              <div class="card-copy">
+                <div class="card-topline">
+                  <span class="card-number">05</span>
+                  <span class="card-tag">Identity</span>
+                </div>
+                <h4>Brand Banner</h4>
+                <p>Tập trung xây dựng nhận diện và cảm xúc thương hiệu dài hạn, phù hợp cho giai đoạn tăng độ yêu thích, tăng độ tin cậy và định vị hình ảnh cao cấp.</p>
+                <span class="card-action">Bắt đầu</span>
+              </div>
+            </a>
+
+            <a class="banner-card campaign" href="banner.html?type=campaign" data-type="campaign">
+              <div class="card-visual card-visual-campaign">
+                <span class="shape shape-one"></span>
+                <span class="shape shape-two"></span>
+                <span class="shape shape-three"></span>
+              </div>
+              <div class="card-copy">
+                <div class="card-topline">
+                  <span class="card-number">06</span>
+                  <span class="card-tag">Story</span>
+                </div>
+                <h4>Campaign Banner</h4>
+                <p>Phù hợp khi triển khai thông điệp lớn của chiến dịch truyền thông, giúp đồng bộ hình ảnh giữa nhiều kênh và làm rõ mục tiêu truyền tải cốt lõi.</p>
+                <span class="card-action">Tạo banner</span>
+              </div>
+            </a>
+
+            <a class="banner-card launch" href="banner.html?type=launch" data-type="launch">
+              <div class="card-visual card-visual-launch">
+                <span class="shape shape-one"></span>
+                <span class="shape shape-two"></span>
+                <span class="shape shape-three"></span>
+              </div>
+              <div class="card-copy">
+                <div class="card-topline">
+                  <span class="card-number">07</span>
+                  <span class="card-tag">Reveal</span>
+                </div>
+                <h4>Launch Banner</h4>
+                <p>Dành cho thời điểm ra mắt sản phẩm hoặc dịch vụ mới, tạo cảm giác mới mẻ, thu hút khám phá và thúc đẩy sự quan tâm ngay từ lần nhìn đầu tiên.</p>
+                <span class="card-action">Tạo banner</span>
+              </div>
+            </a>
+
+            <a class="banner-card event" href="banner.html?type=event" data-type="event">
+              <div class="card-visual card-visual-event">
+                <span class="shape shape-one"></span>
+                <span class="shape shape-two"></span>
+                <span class="shape shape-three"></span>
+              </div>
+              <div class="card-copy">
+                <div class="card-topline">
+                  <span class="card-number">08</span>
+                  <span class="card-tag">Live</span>
+                </div>
+                <h4>Event Banner</h4>
+                <p>Sử dụng cho hội thảo, workshop, livestream, khai trương hoặc sự kiện thương hiệu, giúp truyền đạt rõ chủ đề, thời gian và lý do người dùng nên tham gia.</p>
+                <span class="card-action">Bắt đầu</span>
+              </div>
+            </a>
+
+            <a class="banner-card announcement" href="banner.html?type=announcement" data-type="announcement">
+              <div class="card-visual card-visual-announcement">
+                <span class="shape shape-one"></span>
+                <span class="shape shape-two"></span>
+                <span class="shape shape-three"></span>
+              </div>
+              <div class="card-copy">
+                <div class="card-topline">
+                  <span class="card-number">09</span>
+                  <span class="card-tag">Notice</span>
+                </div>
+                <h4>Announcement Banner</h4>
+                <p>Phù hợp cho các thông báo quan trọng như thay đổi chính sách, cập nhật hệ thống hoặc thông tin mới, đảm bảo nội dung rõ ràng nhưng vẫn giữ tính thẩm mỹ.</p>
+                <span class="card-action">Tạo banner</span>
+              </div>
+            </a>
+
+            <a class="banner-card seasonal" href="banner.html?type=seasonal" data-type="seasonal">
+              <div class="card-visual card-visual-seasonal">
+                <span class="shape shape-one"></span>
+                <span class="shape shape-two"></span>
+                <span class="shape shape-three"></span>
+              </div>
+              <div class="card-copy">
+                <div class="card-topline">
+                  <span class="card-number">10</span>
+                  <span class="card-tag">Seasonal</span>
+                </div>
+                <h4>Seasonal Banner</h4>
+                <p>Dùng cho các dịp lễ, mùa mua sắm hoặc thời điểm đặc biệt trong năm, kết hợp không khí mùa vụ với hình ảnh thương hiệu để tăng cảm xúc và mức độ liên quan.</p>
+                <span class="card-action">Bắt đầu</span>
+              </div>
+            </a>
+
+            <a class="banner-card category" href="banner.html?type=category" data-type="category">
+              <div class="card-visual card-visual-category">
+                <span class="shape shape-one"></span>
+                <span class="shape shape-two"></span>
+                <span class="shape shape-three"></span>
+              </div>
+              <div class="card-copy">
+                <div class="card-topline">
+                  <span class="card-number">11</span>
+                  <span class="card-tag">Catalog</span>
+                </div>
+                <h4>Category Banner</h4>
+                <p>Phù hợp cho trang danh mục sản phẩm hoặc nhóm dịch vụ, giúp người dùng hiểu nhanh khu vực họ đang xem và định hướng lựa chọn đúng nhu cầu.</p>
+                <span class="card-action">Tạo banner</span>
+              </div>
+            </a>
+
+            <a class="banner-card storytelling" href="banner.html?type=storytelling" data-type="storytelling">
+              <div class="card-visual card-visual-storytelling">
+                <span class="shape shape-one"></span>
+                <span class="shape shape-two"></span>
+                <span class="shape shape-three"></span>
+              </div>
+              <div class="card-copy">
+                <div class="card-topline">
+                  <span class="card-number">12</span>
+                  <span class="card-tag">Narrative</span>
+                </div>
+                <h4>Storytelling Banner</h4>
+                <p>Dành cho nội dung cần kể chuyện thương hiệu, hành trình sản phẩm hoặc khoảnh khắc cảm xúc, giúp tạo kết nối sâu hơn thay vì chỉ nhấn mạnh bán hàng trực tiếp.</p>
+                <span class="card-action">Bắt đầu</span>
+              </div>
+            </a>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="bannerModalOverlay" class="modal-overlay" aria-hidden="true">
+      <div class="modal-shell" role="dialog" aria-modal="true" aria-label="Creative brief">
+        <button id="modalCloseBtn" class="modal-close" type="button" aria-label="Đóng">✕</button>
+
+        <div class="detail-main modal-detail-main">
+          <section class="panel brief-panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">01</p>
+                <h3>Brief sáng tạo</h3>
+              </div>
+              <span id="detailType" class="type-badge">01 • HERO BANNER</span>
+            </div>
+
+            <div id="creativeInputNote" class="creative-input-note" hidden>
+              ✦ Đang sử dụng creative input từ AI Creative Starter cho prompt này.
+            </div>
+
+            <form id="bannerForm" class="form-body">
+              <div class="form-grid">
+                <div class="full">
+                  <label for="brand">Thương hiệu</label>
+                  <input id="brand" name="brand" type="text" placeholder="VD: Lumin Studio" />
+                </div>
+
+                <div>
+                  <label for="product">Sản phẩm / Chủ thể</label>
+                  <input id="product" name="product" type="text" placeholder="VD: Máy xay sinh tố mini" />
+                </div>
+
+                <div>
+                  <label for="size">Kích thước banner</label>
+                  <input id="size" name="size" type="text" value="1920 × 700 px" />
+                </div>
+
+                <div class="full">
+                  <label for="message">Thông điệp chính</label>
+                  <textarea id="message" name="message" placeholder="VD: Năng lượng mới cho từng ngày bận rộn"></textarea>
+                </div>
+
+                <div>
+                  <label for="cta">CTA</label>
+                  <input id="cta" name="cta" type="text" placeholder="VD: Khám phá ngay" />
+                </div>
+
+                <div>
+                  <label for="colors">Màu sắc mong muốn</label>
+                  <input id="colors" name="colors" type="text" placeholder="VD: Ivory, cobalt blue, charcoal" />
+                </div>
+
+                <div>
+                  <label for="style">Phong cách</label>
+                  <input id="style" name="style" type="text" placeholder="VD: Premium minimal cinematic" />
+                </div>
+
+                <div>
+                  <label for="audience">Đối tượng khách hàng</label>
+                  <input id="audience" name="audience" type="text" placeholder="VD: Người trẻ năng động, urban lifestyle" />
+                </div>
+
+                <div class="full">
+                  <label for="goal">Mục tiêu banner</label>
+                  <textarea id="goal" name="goal" placeholder="VD: Nâng cao nhận diện thương hiệu và tăng CTR vào landing page"></textarea>
+                </div>
+
+                <div class="full">
+                  <label for="additional">Thông tin bổ sung</label>
+                  <textarea id="additional" name="additional" placeholder="VD: Ưu đãi hấp dẫn, sản phẩm series, highlight feature, hoặc tone yêu thích"></textarea>
+                </div>
+              </div>
+
+              <div class="action-row">
+                <button class="primary-btn" id="generateBtn" type="button">Tạo prompt</button>
+                <button class="image-btn" id="generateImageBtn" type="button">Tạo hình</button>
+                <button class="secondary-btn" id="copyBtn" type="button">Sao chép prompt</button>
+              </div>
+
+              <div id="toast" class="toast" aria-live="polite">Prompt copied.</div>
+            </form>
+          </section>
+
+          <section class="panel preview-panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">02</p>
+                <h3>Xem trước prompt</h3>
+              </div>
+              <button class="secondary-btn preview-copy" id="previewCopyBtn" type="button">Sao chép</button>
+            </div>
+
+  
+            <div class="prompt-mode-tabs" id="promptModeTabs" role="tablist">
+              <button class="prompt-mode-tab active" type="button" data-prompt-mode="full">Prompt đầy đủ</button>
+              <button class="prompt-mode-tab" type="button" data-prompt-mode="direction">Định hướng sáng tạo</button>
+              <button class="prompt-mode-tab" type="button" data-prompt-mode="editable">Bản có thể chỉnh sửa</button>
+            </div>
+          <div id="promptOutput" class="prompt-output" aria-live="polite"></div>
+
+            <div class="image-preview" aria-live="polite">
+              <div class="image-preview-header">
+                <p class="eyebrow">03</p>
+                <h4>Xem trước hình đã tạo</h4>
+              </div>
+              <p id="imageStatus" class="image-status">Nhấn Generate Image để tạo hình từ brief hiện tại.</p>
+              <div class="image-canvas">
+                <img id="generatedImage" alt="Generated banner preview" hidden />
+              </div>
+              <a id="openImageLink" class="image-link" href="#" target="_blank" rel="noopener" hidden>Mở hình đầy đủ</a>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

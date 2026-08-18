@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chi tiết banner | Trình tạo banner AI</title>
+  <meta name="description" content="Creative brief form and prompt preview for a selected banner type." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-page="banner-detail">
+  <div class="page-shell detail-shell">
+    <header class="topbar detail-header">
+      <div class="brand-block">
+        <div>
+          <p class="eyebrow">AI creative studio</p>
+          <h1>Chi tiết banner</h1>
+        </div>
+      </div>
+      <button id="backBtn" class="link-button" type="button">← Back to Banner Types</button>
+    </header>
+    <main class="detail-main standalone-detail">
+<div class="detail-main modal-detail-main">
+          <section class="panel brief-panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">01</p>
+                <h3>Brief sáng tạo</h3>
+              </div>
+              <span id="detailType" class="type-badge">01 • HERO BANNER</span>
+            </div>
+
+            <div id="creativeInputNote" class="creative-input-note" hidden>
+              ✦ Đang sử dụng creative input từ AI Creative Starter cho prompt này.
+            </div>
+
+            <form id="bannerForm" class="form-body">
+              <div class="form-grid">
+                <div class="full">
+                  <label for="brand">Thương hiệu</label>
+                  <input id="brand" name="brand" type="text" placeholder="VD: Lumin Studio" />
+                </div>
+
+                <div>
+                  <label for="product">Sản phẩm / Chủ thể</label>
+                  <input id="product" name="product" type="text" placeholder="VD: Máy xay sinh tố mini" />
+                </div>
+
+                <div>
+                  <label for="size">Kích thước banner</label>
+                  <input id="size" name="size" type="text" value="1920 × 700 px" />
+                </div>
+
+                <div class="full">
+                  <label for="message">Thông điệp chính</label>
+                  <textarea id="message" name="message" placeholder="VD: Năng lượng mới cho từng ngày bận rộn"></textarea>
+                </div>
+
+                <div>
+                  <label for="cta">CTA</label>
+                  <input id="cta" name="cta" type="text" placeholder="VD: Khám phá ngay" />
+                </div>
+
+                <div>
+                  <label for="colors">Màu sắc mong muốn</label>
+                  <input id="colors" name="colors" type="text" placeholder="VD: Ivory, cobalt blue, charcoal" />
+                </div>
+
+                <div>
+                  <label for="style">Phong cách</label>
+                  <input id="style" name="style" type="text" placeholder="VD: Premium minimal cinematic" />
+                </div>
+
+                <div>
+                  <label for="audience">Đối tượng khách hàng</label>
+                  <input id="audience" name="audience" type="text" placeholder="VD: Người trẻ năng động, urban lifestyle" />
+                </div>
+
+                <div class="full">
+                  <label for="goal">Mục tiêu banner</label>
+                  <textarea id="goal" name="goal" placeholder="VD: Nâng cao nhận diện thương hiệu và tăng CTR vào landing page"></textarea>
+                </div>
+
+                <div class="full">
+                  <label for="additional">Thông tin bổ sung</label>
+                  <textarea id="additional" name="additional" placeholder="VD: Ưu đãi hấp dẫn, sản phẩm series, highlight feature, hoặc tone yêu thích"></textarea>
+                </div>
+              </div>
+
+              <div class="action-row">
+                <button class="primary-btn" id="generateBtn" type="button">Tạo prompt</button>
+                <button class="image-btn" id="generateImageBtn" type="button">Tạo hình</button>
+                <button class="secondary-btn" id="copyBtn" type="button">Sao chép prompt</button>
+              </div>
+
+              <div id="toast" class="toast" aria-live="polite">Prompt copied.</div>
+            </form>
+          </section>
+
+          <section class="panel preview-panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">02</p>
+                <h3>Xem trước prompt</h3>
+              </div>
+              <button class="secondary-btn preview-copy" id="previewCopyBtn" type="button">Sao chép</button>
+            </div>
+
+  
+            <div class="prompt-mode-tabs" id="promptModeTabs" role="tablist">
+              <button class="prompt-mode-tab active" type="button" data-prompt-mode="full">Prompt đầy đủ</button>
+              <button class="prompt-mode-tab" type="button" data-prompt-mode="direction">Định hướng sáng tạo</button>
+              <button class="prompt-mode-tab" type="button" data-prompt-mode="editable">Bản có thể chỉnh sửa</button>
+            </div>
+          <div id="promptOutput" class="prompt-output" aria-live="polite"></div>
+
+            <div class="image-preview" aria-live="polite">
+              <div class="image-preview-header">
+                <p class="eyebrow">03</p>
+                <h4>Xem trước hình đã tạo</h4>
+              </div>
+              <p id="imageStatus" class="image-status">Nhấn Generate Image để tạo hình từ brief hiện tại.</p>
+              <div class="image-canvas">
+                <img id="generatedImage" alt="Generated banner preview" hidden />
+              </div>
+              <a id="openImageLink" class="image-link" href="#" target="_blank" rel="noopener" hidden>Mở hình đầy đủ</a>
+            </div>
+          </section>
+        </div>
+    </main>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>

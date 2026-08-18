@@ -1,0 +1,178 @@
+{
+  "hero": {
+    "keywords": [
+      "homepage",
+      "home page",
+      "trang chủ",
+      "banner chính",
+      "chủ đạo",
+      "hero",
+      "landing page"
+    ],
+    "weight": 1.0
+  },
+  "product": {
+    "keywords": [
+      "sản phẩm",
+      "product",
+      "tính năng",
+      "feature",
+      "lợi ích",
+      "mua",
+      "bán",
+      "conversion",
+      "chuyển đổi",
+      "click",
+      "ctr",
+      "usp"
+    ],
+    "weight": 1.1
+  },
+  "sale": {
+    "keywords": [
+      "sale",
+      "giảm giá",
+      "khuyến mãi",
+      "ưu đãi",
+      "discount",
+      "flash sale",
+      "promotion",
+      "deal",
+      "giảm",
+      "off",
+      "voucher",
+      "mã giảm giá"
+    ],
+    "weight": 1.5
+  },
+  "collection": {
+    "keywords": [
+      "collection",
+      "bộ sưu tập",
+      "nhiều sản phẩm",
+      "dòng sản phẩm",
+      "series",
+      "combo",
+      "set"
+    ],
+    "weight": 1.2
+  },
+  "brand": {
+    "keywords": [
+      "brand",
+      "thương hiệu",
+      "nhận diện",
+      "brand identity",
+      "brand dna",
+      "định vị",
+      "brand awareness",
+      "giá trị thương hiệu"
+    ],
+    "weight": 1.2
+  },
+  "campaign": {
+    "keywords": [
+      "campaign",
+      "chiến dịch",
+      "big idea",
+      "slogan",
+      "thông điệp lớn",
+      "truyền thông",
+      "marketing campaign",
+      "key visual"
+    ],
+    "weight": 1.2
+  },
+  "launch": {
+    "keywords": [
+      "ra mắt",
+      "mới",
+      "sản phẩm mới",
+      "new product",
+      "launch",
+      "launching",
+      "reveal",
+      "giới thiệu sản phẩm mới",
+      "pre-order",
+      "preorder"
+    ],
+    "weight": 1.4
+  },
+  "event": {
+    "keywords": [
+      "event",
+      "sự kiện",
+      "workshop",
+      "hội thảo",
+      "livestream",
+      "khai trương",
+      "tham gia",
+      "địa điểm",
+      "location",
+      "date",
+      "time"
+    ],
+    "weight": 1.3
+  },
+  "announcement": {
+    "keywords": [
+      "thông báo",
+      "announcement",
+      "cập nhật",
+      "update",
+      "notice",
+      "chính sách",
+      "thay đổi",
+      "quan trọng",
+      "system update"
+    ],
+    "weight": 1.3
+  },
+  "seasonal": {
+    "keywords": [
+      "tết",
+      "trung thu",
+      "noel",
+      "christmas",
+      "halloween",
+      "valentine",
+      "lễ",
+      "mùa",
+      "season",
+      "holiday",
+      "summer",
+      "winter",
+      "new year"
+    ],
+    "weight": 1.4
+  },
+  "category": {
+    "keywords": [
+      "category",
+      "danh mục",
+      "nhóm sản phẩm",
+      "catalog",
+      "catalogue",
+      "phân loại",
+      "category page",
+      "shop category"
+    ],
+    "weight": 1.2
+  },
+  "storytelling": {
+    "keywords": [
+      "story",
+      "storytelling",
+      "câu chuyện",
+      "cảm xúc",
+      "hành trình",
+      "kỷ niệm",
+      "origin",
+      "craftsmanship",
+      "journey",
+      "visual story",
+      "human moment"
+    ],
+    "weight": 1.2
+  }
+}
