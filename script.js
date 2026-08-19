@@ -93,6 +93,7 @@ const CREATIVE_STARTER_STORAGE_KEY = "aiBannerGenerator.creativeStarterPrompt";
 const CREATIVE_BRIEF_STORAGE_KEY = "aiBannerGenerator.creativeBrief";
 const CREATIVE_DIRECTION_STORAGE_KEY = "aiBannerGenerator.creativeDirection";
 const BANNER_RECOMMENDATION_STORAGE_KEY = "aiBannerGenerator.bannerRecommendation";
+const CREATIVE_ANALYSIS_SIGNATURE_STORAGE_KEY = "aiBannerGenerator.creativeAnalysisSignature";
 const CONCEPT_HISTORY_STORAGE_KEY = "aiBannerGenerator.conceptHistory";
 const ACTIVE_PROMPT_MODE_STORAGE_KEY = "aiBannerGenerator.activePromptMode";
 
@@ -250,7 +251,8 @@ function clearCreativeWorkspace() {
       CREATIVE_STARTER_STORAGE_KEY,
       CREATIVE_BRIEF_STORAGE_KEY,
       CREATIVE_DIRECTION_STORAGE_KEY,
-      BANNER_RECOMMENDATION_STORAGE_KEY
+      BANNER_RECOMMENDATION_STORAGE_KEY,
+      CREATIVE_ANALYSIS_SIGNATURE_STORAGE_KEY
     ].forEach((key) => window.localStorage.removeItem(key));
   } catch (error) {
     // Ignore storage failures.
@@ -471,6 +473,94 @@ function getCreativeBriefFromStarter() {
     additional: csFieldValue("csNotes"),
     creativePrompt: getStoredCreativeInput()
   };
+}
+
+function getCreativeBriefSignature(brief) {
+  const fields = ["brand", "product", "size", "audience", "message", "goal", "additional", "creativePrompt"];
+  return fields.map((field) => String(brief?.[field] || "").trim()).join("\u001f");
+}
+
+function saveCreativeAnalysisSignature(brief) {
+  try {
+    window.localStorage.setItem(
+      CREATIVE_ANALYSIS_SIGNATURE_STORAGE_KEY,
+      getCreativeBriefSignature(brief)
+    );
+  } catch (error) {
+    // Storage is optional; the UI still works within the current page.
+  }
+}
+
+function hasCurrentCreativeAnalysis(brief) {
+  try {
+    return Boolean(
+      hasCreativeBriefContent(brief) &&
+      window.localStorage.getItem(CREATIVE_ANALYSIS_SIGNATURE_STORAGE_KEY) ===
+        getCreativeBriefSignature(brief)
+    );
+  } catch (error) {
+    return false;
+  }
+}
+
+// Direction and recommendations are derived from one specific brief. Keeping
+// them paired prevents a reload from showing old results beside an empty form.
+function hasCreativeBriefContent(brief) {
+  return Boolean(brief && [
+    brief.brand,
+    brief.product,
+    brief.audience,
+    brief.message,
+    brief.goal,
+    brief.additional,
+    brief.creativePrompt
+  ].some((value) => String(value || "").trim()));
+}
+
+function restoreCreativeStarterBrief(brief) {
+  if (!hasCreativeBriefContent(brief)) return false;
+
+  const fieldValues = {
+    csBrand: brief.brand,
+    csProduct: brief.product,
+    csSize: brief.size,
+    csAudience: brief.audience,
+    csMessage: brief.message,
+    csGoal: brief.goal,
+    csNotes: brief.additional
+  };
+
+  Object.entries(fieldValues).forEach(([id, value]) => {
+    const field = document.getElementById(id);
+    if (field && value) field.value = value;
+  });
+
+  return true;
+}
+
+function invalidateCreativeAnalysis() {
+  try {
+    window.localStorage.removeItem(CREATIVE_DIRECTION_STORAGE_KEY);
+    window.localStorage.removeItem(BANNER_RECOMMENDATION_STORAGE_KEY);
+    window.localStorage.removeItem(CREATIVE_ANALYSIS_SIGNATURE_STORAGE_KEY);
+  } catch (error) {
+    // The visible workspace still resets if browser storage is unavailable.
+  }
+
+  resetCreativeDirectionPanel();
+  resetBannerRecommendationPanel();
+}
+
+function saveCreativeStarterDraft(textarea) {
+  const brief = {
+    ...getCreativeBriefFromStarter(),
+    creativePrompt: textarea ? textarea.value.trim() : getStoredCreativeInput(),
+    updatedAt: Date.now()
+  };
+
+  setStoredCreativeInput(brief.creativePrompt);
+  saveCreativeBrief(brief);
+  return brief;
 }
 
 function buildCreativeDirection(brief, variation = 0) {
@@ -742,7 +832,7 @@ function resetCreativeDirectionPanel() {
     "directionTypography"
   ].forEach((id) => {
     const field = document.getElementById(id);
-    if (field) field.textContent = "—";
+    if (field) field.textContent = "-------";
   });
 
   const confidence = document.getElementById("directionConfidence");
@@ -856,15 +946,15 @@ function resetBannerRecommendationPanel() {
     <div class="recommendation-empty-grid" aria-label="Recommendation waiting state">
       <article class="recommendation-empty-card recommendation-empty-best">
         <span>PHÙ HỢP NHẤT</span>
-        <strong>—</strong>
+        <strong>-------</strong>
       </article>
       <article class="recommendation-empty-card">
         <span>LỰA CHỌN PHÙ HỢP KHÁC</span>
-        <strong>—</strong>
+        <strong>-------</strong>
       </article>
       <article class="recommendation-empty-card">
         <span>LỰA CHỌN PHÙ HỢP KHÁC</span>
-        <strong>—</strong>
+        <strong>-------</strong>
       </article>
     </div>
   `;
@@ -893,6 +983,10 @@ function runCreativeAnalysis(brief, variation = 0) {
 
   saveCreativeDirection(direction);
   saveBannerRecommendation(recommendations);
+  saveCreativeAnalysisSignature({
+    ...brief,
+    creativePrompt: getStoredCreativeInput()
+  });
 
   renderCreativeDirection(direction);
   renderBannerLayoutPreview(brief, direction);
@@ -1034,9 +1128,12 @@ function setupCreativeStarter() {
   const toast = document.getElementById("csToast");
   const detailToggle = document.getElementById("csDetailToggle");
   const regenerateDirectionBtn = document.getElementById("regenerateDirectionBtn");
+  const storedBrief = getCreativeBrief();
 
   setCreativeActivity("idle");
   setupCreativeStarterSupport();
+  const restoredBrief = restoreCreativeStarterBrief(storedBrief);
+  if (!restoredBrief) invalidateCreativeAnalysis();
   updateCreativeBriefCompleteness();
   window.requestAnimationFrame(() => autoGrowTextarea(goalField));
   window.requestAnimationFrame(() => autoGrowTextarea(textarea));
@@ -1044,6 +1141,8 @@ function setupCreativeStarter() {
     autoGrowTextarea(textarea);
     clearCreativeActivityTimers();
     updateCreativeBriefCompleteness();
+    saveCreativeStarterDraft(textarea);
+    invalidateCreativeAnalysis();
     setCreativeActivity("changed");
   });
 
@@ -1055,6 +1154,8 @@ function setupCreativeStarter() {
       if (field.tagName === "TEXTAREA") autoGrowTextarea(field);
       clearCreativeActivityTimers();
       updateCreativeBriefCompleteness();
+      saveCreativeStarterDraft(textarea);
+      invalidateCreativeAnalysis();
       setCreativeActivity("changed");
     });
   });
@@ -1062,27 +1163,30 @@ function setupCreativeStarter() {
   if (detailToggle) {
     detailToggle.addEventListener("change", () => {
       clearCreativeActivityTimers();
+      saveCreativeStarterDraft(textarea);
+      invalidateCreativeAnalysis();
       setCreativeActivity("changed");
     });
   }
 
-  const stored = getStoredCreativeInput();
+  const stored = restoredBrief ? (storedBrief.creativePrompt || getStoredCreativeInput()) : "";
   if (stored) {
     textarea.value = stored;
     window.requestAnimationFrame(() => autoGrowTextarea(textarea));
   }
 
   const storedDirection = getCreativeDirection();
-  if (storedDirection) {
+  const hasCurrentAnalysis = hasCurrentCreativeAnalysis(storedBrief);
+  if (restoredBrief && hasCurrentAnalysis && storedDirection) {
     renderCreativeDirection(storedDirection);
   } else {
     resetCreativeDirectionPanel();
   }
 
   const storedRecommendation = getBannerRecommendation();
-  if (storedRecommendation && BANNER_LIBRARY && Object.keys(BANNER_LIBRARY).length) {
+  if (restoredBrief && hasCurrentAnalysis && storedRecommendation && BANNER_LIBRARY && Object.keys(BANNER_LIBRARY).length) {
     renderBannerRecommendations(storedRecommendation);
-  } else if (!storedRecommendation) {
+  } else {
     resetBannerRecommendationPanel();
   }
 
@@ -1772,13 +1876,14 @@ document.addEventListener("DOMContentLoaded", async () => {
       console.error("banner-data.json failed to load; banner cards will use normal page navigation instead of the popup.");
     }
 
+    const storedBrief = getCreativeBrief();
     const storedRecommendation = getBannerRecommendation();
-    if (storedRecommendation && loaded) {
+    if (hasCurrentCreativeAnalysis(storedBrief) && storedRecommendation && loaded) {
       renderBannerRecommendations(storedRecommendation);
     }
 
     const storedDirection = getCreativeDirection();
-    if (storedDirection) {
+    if (hasCurrentCreativeAnalysis(storedBrief) && storedDirection) {
       renderCreativeDirection(storedDirection);
     }
 
