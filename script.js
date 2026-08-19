@@ -1029,7 +1029,11 @@ function renderHistory() {
     <div class="history-item-actions"><button class="secondary-btn compact-btn" data-history-load="${x.id}" type="button">Mở</button>
     <button class="link-button danger-link" data-history-delete="${x.id}" type="button">Xóa</button></div></article>`).join("");
   list.querySelectorAll("[data-history-load]").forEach(b=>b.onclick=()=>loadConceptFromHistory(b.dataset.historyLoad));
-  list.querySelectorAll("[data-history-delete]").forEach(b=>b.onclick=()=>{deleteConceptFromHistory(b.dataset.historyDelete);renderHistory();});
+  list.querySelectorAll("[data-history-delete]").forEach(b=>b.onclick=()=>{
+    if (!window.confirm("Bạn có chắc muốn xóa concept này khỏi lịch sử không?")) return;
+    deleteConceptFromHistory(b.dataset.historyDelete);
+    renderHistory();
+  });
 }
 function loadConceptFromHistory(id){
   const item=getConceptHistory().find(x=>x.id===id); if(!item)return;
@@ -1055,7 +1059,11 @@ function setupWorkspaceTools(){
   if(save)save.onclick=()=>{saveCurrentConceptFromWorkspace();document.getElementById("workspaceSaveStatus").textContent="Vừa lưu xong";renderHistory();if(panel)panel.hidden=false;showToastOn(document.getElementById("csToast"),"Đã lưu concept thành công.",2200);};
   if(hist)hist.onclick=()=>{panel.hidden=!panel.hidden;if(!panel.hidden){renderHistory();panel.scrollIntoView({behavior:"smooth",block:"start"});}};
   if(exp)exp.onclick=exportCurrentConcept;
-  if(clear)clear.onclick=()=>{clearConceptHistory();renderHistory();};
+  if(clear)clear.onclick=()=>{
+    if (!window.confirm("Bạn có chắc muốn xóa toàn bộ lịch sử concept không?")) return;
+    clearConceptHistory();
+    renderHistory();
+  };
   renderHistory();
 }
 function directionToPromptText(d){
@@ -1495,6 +1503,27 @@ function setupBannerModal() {
 
   const closeBtn = document.getElementById("modalCloseBtn");
   const cards = document.querySelectorAll(".banner-card[data-type]");
+  const modalForm = document.getElementById("bannerForm");
+  const generateButton = document.getElementById("generateBtn");
+  let modalHasUnsavedWork = false;
+  let modalPromptExported = false;
+
+  const markModalAsChanged = () => {
+    if (overlay.classList.contains("is-open")) modalHasUnsavedWork = true;
+  };
+
+  if (modalForm) {
+    modalForm.addEventListener("input", markModalAsChanged);
+    modalForm.addEventListener("change", markModalAsChanged);
+  }
+
+  if (generateButton) {
+    generateButton.addEventListener("click", markModalAsChanged);
+  }
+
+  document.addEventListener("banner-prompt-exported", () => {
+    if (overlay.classList.contains("is-open")) modalPromptExported = true;
+  });
 
   function resetImagePreview() {
     const imageEl = document.getElementById("generatedImage");
@@ -1520,6 +1549,8 @@ function setupBannerModal() {
     setTypeBadge(type);
     resetBannerFormForNewConcept();
     resetImagePreview();
+    modalHasUnsavedWork = false;
+    modalPromptExported = false;
 
     overlay.classList.add("is-open");
     overlay.setAttribute("aria-hidden", "false");
@@ -1530,6 +1561,17 @@ function setupBannerModal() {
     overlay.classList.remove("is-open");
     overlay.setAttribute("aria-hidden", "true");
     document.body.classList.remove("modal-open");
+  }
+
+  function requestCloseModal() {
+    if (modalHasUnsavedWork && !modalPromptExported) {
+      const confirmed = window.confirm(
+        "Bạn có chắc chắn muốn thoát khỏi prompt mẫu? Nội dung chưa lưu hoặc chưa sao chép sẽ bị mất."
+      );
+      if (!confirmed) return;
+    }
+
+    closeModal();
   }
 
   cards.forEach((card) => {
@@ -1549,18 +1591,18 @@ function setupBannerModal() {
   });
 
   if (closeBtn) {
-    closeBtn.addEventListener("click", closeModal);
+    closeBtn.addEventListener("click", requestCloseModal);
   }
 
   overlay.addEventListener("click", (event) => {
     if (event.target === overlay) {
-      closeModal();
+      requestCloseModal();
     }
   });
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && overlay.classList.contains("is-open")) {
-      closeModal();
+      requestCloseModal();
     }
   });
 }
@@ -1840,15 +1882,39 @@ async function copyPrompt() {
 
   try {
     await copyTextToClipboard(output.textContent);
+    document.dispatchEvent(new CustomEvent("banner-prompt-exported"));
     showToastOn(toast, "Prompt copied to clipboard.", 2200);
   } catch (error) {
     showToastOn(toast, "Copy failed. Please select the text and copy manually.", 2600);
   }
 }
 
+function setupBrandLogoNavigation() {
+  const brandBlock = document.querySelector(".brand-block");
+  if (!brandBlock) return;
+
+  brandBlock.classList.add("brand-block-clickable");
+  brandBlock.setAttribute("role", "button");
+  brandBlock.setAttribute("tabindex", "0");
+  brandBlock.setAttribute("aria-label", "Về trang chính");
+
+  const goHome = () => {
+    window.location.href = "index.html";
+  };
+
+  brandBlock.addEventListener("click", goHome);
+  brandBlock.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      goHome();
+    }
+  });
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   const page = document.body.dataset.page;
 
+  setupBrandLogoNavigation();
   setupCreativeStarter();
 
   if (page === "banner-detail") {
