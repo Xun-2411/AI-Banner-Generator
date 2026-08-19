@@ -1636,7 +1636,7 @@ art direction below. Where it conflicts with defaults, this input wins.
 ${creativeInput}`
     : "";
 
-  return `AI BANNER PRODUCTION PROMPT 10/10
+  return `AI BANNER PRODUCTION PROMPT
 
 BRAND
 ${brief.brand}

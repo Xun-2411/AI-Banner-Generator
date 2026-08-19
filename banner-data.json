@@ -2,73 +2,73 @@
   "hero": {
     "code": "01",
     "name": "Banner chủ đạo",
-    "description": "Hero visual đại diện cho thương hiệu và chiến dịch chính.",
+    "description": "Banner chủ đạo cho trang chủ hoặc landing page, giới thiệu nhanh tinh thần thương hiệu và thông điệp chiến dịch chính.",
     "prompt": "LOẠI BANNER: HERO BANNER\n\nĐây là banner đại diện cho thương hiệu hoặc chiến dịch chính. Hãy tạo một BIG IDEA lớn, táo bạo và đáng nhớ. Có thể sử dụng cinematic scene, miniature world, surreal environment, architectural composition, visual metaphor, floating world hoặc lifestyle storytelling.\n\nKhông chỉ đặt sản phẩm lên nền. Nếu có nhiều sản phẩm, biến chúng thành cùng một thế giới thị giác với foreground, middle ground và background rõ ràng. Các sản phẩm cần có scale, vị trí và góc nhìn khác nhau. Không nhân bản cùng một sản phẩm.\n\nBố cục phải đủ thoáng cho homepage và navigation. Hierarchy: Hero Visual → Main Message → Supporting Message → CTA."
   },
   "product": {
     "code": "02",
     "name": "Banner sản phẩm",
-    "description": "Sản phẩm là hero element với độ rõ nét và chiều sâu tuyệt đối.",
+    "description": "Tập trung bán một sản phẩm cụ thể, làm nổi bật tính năng và lợi ích chính để tăng tỉ lệ click hoặc chuyển đổi.",
     "prompt": "LOẠI BANNER: PRODUCT BANNER\n\nSản phẩm phải là HERO ELEMENT tuyệt đối, lớn, rõ, chính xác, có chiều sâu và không bị chữ che. Có thể sử dụng premium studio, cinematic, macro, floating object, surreal, lifestyle, architectural hoặc material-focused shots.\n\nKhông mặc định text-left/product-right. Sản phẩm được đặt theo logic thị giác của concept. Hãy xây dựng background, lighting, perspective, camera angle và composition để sản phẩm nổi bật trong một ngữ cảnh có chiều sâu.\n\nHierarchy: PRODUCT → PRODUCT HEADLINE → USP → CTA."
   },
   "sale": {
     "code": "03",
     "name": "Banner khuyến mãi",
-    "description": "Ưu đãi cần được nhận diện ngay trong một nhịp nhìn nhưng vẫn giữ concept.",
-    "prompt": "LOẠI BANNER: PROMOTION / SALE BANNER\n\nMục tiêu là truyền tải ưu đãi cực nhanh nhưng vẫn có concept. Không chỉ đặt chữ SALE lớn trên background. Có thể dùng oversized typography, dynamic composition, product explosion, motion, editorial sale hoặc dramatic scale.\n\nƯu tiên: PROMOTION → PRODUCT → OFFER → CTA. Giá trị ưu đãi phải cực kỳ dễ nhìn. Không để typography che sản phẩm. Tạo trải nghiệm hấp dẫn nhưng vẫn sạch và rõ."
+    "description": "Dùng cho chiến dịch giảm giá, flash sale hoặc ưu đãi có thời hạn, giúp người xem thấy lợi ích ngay và hành động nhanh.",
+    "prompt": "LOẠI BANNER: PROMOTION / SALE BANNER\n\nMục tiêu là truyền tải ưu đãi cực nhanh nhưng vẫn có concept. Không chỉ đặt chữ SALE lớn trên background. Có thể dùng oversized typography, dynamic composition, product explosion, motion, editorial sale hoặc dramatic scale.\n\nHierarchy: PROMOTION → PRODUCT → OFFER → CTA. Giá trị ưu đãi phải cực kỳ dễ nhìn. Không để typography che sản phẩm. Tạo trải nghiệm hấp dẫn nhưng vẫn sạch và rõ."
   },
   "collection": {
     "code": "04",
     "name": "Banner bộ sưu tập",
-    "description": "Giới thiệu một collection như một world hình ảnh thống nhất.",
-    "prompt": "LOẠI BANNER: COLLECTION BANNER\n\nMục tiêu là giới thiệu collection như một visual world thống nhất. Chọn một HERO PRODUCT và để các sản phẩm còn lại đóng vai trò supporting elements. Tạo foreground → hero product → supporting products → background.\n\nKhông nhân bản sản phẩm. Mỗi sản phẩm phải có góc nhìn, tỷ lệ và vị trí riêng nhằm tạo chiều sâu và cảm giác curated."
+    "description": "Giới thiệu nhiều sản phẩm trong cùng một bộ sưu tập theo một concept thống nhất, thể hiện phong cách và câu chuyện của dòng sản phẩm.",
+    "prompt": "LOẠI BANNER: COLLECTION BANNER\n\nMục tiêu là giới thiệu collection như một visual world thống nhất. Chọn một HERO PRODUCT và để các sản phẩm còn lại đóng vai trò supporting elements. Tạo foreground → hero product → supporting products → background.\n\nKhông nhân bản sản phẩm. Mỗi sản phẩm phải có góc nhìn, tỷ lệ và vị trí riêng nhằm tạo chiều sâu và cảm giác curated. Hierarchy: COLLECTION IDENTITY → HERO PRODUCT → SUPPORTING PRODUCTS → CTA."
   },
   "brand": {
     "code": "05",
     "name": "Banner thương hiệu",
-    "description": "Truyền tải DNA thương hiệu, giá trị và tinh thần brand world.",
+    "description": "Xây dựng nhận diện và cảm xúc thương hiệu dài hạn, phù hợp giai đoạn tăng độ yêu thích và định vị hình ảnh cao cấp.",
     "prompt": "LOẠI BANNER: BRAND BANNER\n\nTập trung vào Brand DNA, brand personality và brand values, không cần bán sản phẩm trực tiếp. Hãy tạo visual thể hiện brand spirit, cultural scene, craftsmanship, architecture, lifestyle hoặc một visual metaphor có tính nhận diện mạnh.\n\nLogo và thông điệp phải tinh tế, khen ngợi thương hiệu chứ không che đi thế giới hình ảnh. Hierarchy: Brand Spirit → Visual World → Supporting Message → CTA."
   },
   "campaign": {
     "code": "06",
     "name": "Banner chiến dịch",
-    "description": "Biến thông điệp chiến dịch thành hình ảnh có sức nhớ mạnh.",
+    "description": "Triển khai thông điệp lớn của chiến dịch truyền thông, đồng bộ hình ảnh giữa nhiều kênh và làm rõ mục tiêu cốt lõi.",
     "prompt": "LOẠI BANNER: CAMPAIGN BANNER\n\nHiểu campaign idea thành một BIG IDEA có thể nhìn thấy. Không chỉ trình bày slogan. Có thể dùng cinematic storytelling, symbolic visual, transformation, contrast, human moment hoặc visual metaphor.\n\nHierarchy: Campaign Idea → Hero Visual → Message → Supporting Message → CTA. Mọi yếu tố phải hỗ trợ cùng một câu chuyện chiến dịch."
   },
   "launch": {
     "code": "07",
     "name": "Banner ra mắt",
-    "description": "Mở màn sản phẩm mới với cảm giác chân thật, hấp dẫn và mới mẻ.",
+    "description": "Dành cho thời điểm ra mắt sản phẩm hoặc dịch vụ mới, tạo cảm giác mới mẻ và thu hút khám phá ngay từ lần nhìn đầu.",
     "prompt": "LOẠI BANNER: LAUNCH BANNER\n\nDành cho sản phẩm mới với cảm giác NEW, EXCITING, PREMIUM, DESIRABLE, WORTH DISCOVERING. Có thể dùng product reveal, spotlight, emerging from darkness, light reveal hoặc futuristic environment.\n\nHierarchy: NEW / LAUNCH → PRODUCT → KEY BENEFIT → CTA. Sản phẩm là hero element và không được bị chữ che."
   },
   "event": {
     "code": "08",
     "name": "Banner sự kiện",
-    "description": "Thiết kế không khí sự kiện đúng với tính chất của event.",
-    "prompt": "LOẠI BANNER: EVENT BANNER\n\nTạo visual world thể hiện đúng tính chất sự kiện. Nếu event sang trọng, dùng premium editorial elegance; nếu trẻ, dùng dynamic playful energy; nếu văn hóa, dùng authentic crafted look. Truyền đạt thông tin: EVENT NAME → DATE / TIME → LOCATION → CTA.\n\nKhông nhồi quá nhiều text. Typography rõ ràng, mở không gian và có hierarchy."
+    "description": "Dùng cho hội thảo, workshop, livestream hoặc sự kiện thương hiệu, truyền đạt rõ chủ đề, thời gian và lý do nên tham gia.",
+    "prompt": "LOẠI BANNER: EVENT BANNER\n\nTạo visual world thể hiện đúng tính chất sự kiện. Nếu event sang trọng, dùng premium editorial elegance; nếu trẻ, dùng dynamic playful energy; nếu văn hóa, dùng authentic crafted look.\n\nKhông nhồi quá nhiều text. Typography rõ ràng, mở không gian và có hierarchy rõ ràng. Hierarchy: EVENT NAME → DATE / TIME → LOCATION → CTA."
   },
   "announcement": {
     "code": "09",
     "name": "Banner thông báo",
-    "description": "Thông báo quan trọng nhưng vẫn giữ vẻ thẩm mỹ và dễ đọc.",
+    "description": "Dùng cho các thông báo quan trọng như thay đổi chính sách hoặc cập nhật hệ thống, đảm bảo rõ ràng nhưng vẫn giữ tính thẩm mỹ.",
     "prompt": "LOẠI BANNER: ANNOUNCEMENT BANNER\n\nDùng cho thông báo quan trọng. Visual phải rõ, đơn giản, elegant và dễ đọc. Có thể dùng large typography, visual metaphor, minimal scene hoặc editorial layout.\n\nHierarchy: MAIN MESSAGE → SUPPORTING INFORMATION → CTA. Không để effect làm rối hoặc giảm khả năng đọc."
   },
   "seasonal": {
     "code": "10",
     "name": "Banner theo mùa",
-    "description": "Tận dụng mùa và dịp đặc biệt nhưng vẫn giữ bản sắc thương hiệu.",
+    "description": "Dùng cho các dịp lễ hoặc mùa mua sắm đặc biệt, kết hợp không khí mùa vụ với hình ảnh thương hiệu để tăng cảm xúc và mức độ liên quan.",
     "prompt": "LOẠI BANNER: SEASONAL BANNER\n\nKết hợp BRAND IDENTITY + SEASONAL CULTURE + PRODUCT + STORYTELLING. Không chỉ thêm icon lễ hội mà thôi. Tạo một thế giới thị giác riêng phù hợp với mùa, sự kiện và chiến dịch.\n\nSản phẩm phải là một phần của câu chuyện, không phải phụ kiện trang trí. Hierarchy: SEASONAL IDEA → PRODUCT / HERO VISUAL → MESSAGE → CTA."
   },
   "category": {
     "code": "11",
     "name": "Banner danh mục",
-    "description": "Đại diện cho category như một môi trường thương hiệu thay vì một catalogue.",
+    "description": "Dùng cho trang danh mục sản phẩm hoặc nhóm dịch vụ, giúp người xem hiểu nhanh khu vực đang xem và định hướng lựa chọn đúng nhu cầu.",
     "prompt": "LOẠI BANNER: CATEGORY BANNER\n\nĐại diện cho danh mục sản phẩm bằng một visual environment. Không trình bày như catalogue. Nếu có nhiều sản phẩm, chọn hero product và dùng supporting products để tạo context và chiều sâu.\n\nHierarchy: CATEGORY → HERO VISUAL → SUPPORTING PRODUCTS → CTA. Không để typography che sản phẩm."
   },
   "storytelling": {
     "code": "12",
     "name": "Banner kể chuyện",
-    "description": "Kể một câu chuyện bằng hình ảnh, cảm xúc và bối cảnh.",
+    "description": "Dành cho nội dung kể chuyện thương hiệu hoặc hành trình sản phẩm, tạo kết nối cảm xúc sâu hơn thay vì chỉ nhấn mạnh bán hàng.",
     "prompt": "LOẠI BANNER: STORYTELLING BANNER\n\nKể một câu chuyện bằng hình ảnh thay vì bán hàng trực tiếp. Có thể khai thác human moment, craftsmanship, origin story, journey, memory, transformation hoặc visual metaphor. Sản phẩm chỉ xuất hiện khi cần cho câu chuyện.\n\nHierarchy: STORY → EMOTION → BRAND → MESSAGE. Hình ảnh cần có foreground, middle ground, background và light direction có chủ đích."
   }
 }
