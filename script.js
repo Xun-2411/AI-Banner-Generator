@@ -141,7 +141,7 @@ function buildCreativeStarterPrompt() {
 
 function getStoredCreativeInput() {
   try {
-    const value = window.localStorage.getItem(CREATIVE_STARTER_STORAGE_KEY);
+    const value = window.sessionStorage.getItem(CREATIVE_STARTER_STORAGE_KEY);
     return value && value.trim() ? value : "";
   } catch (error) {
     return "";
@@ -150,7 +150,7 @@ function getStoredCreativeInput() {
 
 function setStoredCreativeInput(value) {
   try {
-    window.localStorage.setItem(CREATIVE_STARTER_STORAGE_KEY, value);
+    window.sessionStorage.setItem(CREATIVE_STARTER_STORAGE_KEY, value);
   } catch (error) {
     // Storage may be unavailable (e.g. private browsing). The creative input
     // simply won't persist across pages in that case.
@@ -159,7 +159,7 @@ function setStoredCreativeInput(value) {
 
 function saveCreativeBrief(brief) {
   try {
-    window.localStorage.setItem(
+    window.sessionStorage.setItem(
       CREATIVE_BRIEF_STORAGE_KEY,
       JSON.stringify(brief)
     );
@@ -170,7 +170,7 @@ function saveCreativeBrief(brief) {
 
 function getCreativeBrief() {
   try {
-    const value = window.localStorage.getItem(CREATIVE_BRIEF_STORAGE_KEY);
+    const value = window.sessionStorage.getItem(CREATIVE_BRIEF_STORAGE_KEY);
     return value ? JSON.parse(value) : null;
   } catch (error) {
     return null;
@@ -179,7 +179,7 @@ function getCreativeBrief() {
 
 function saveCreativeDirection(direction) {
   try {
-    window.localStorage.setItem(
+    window.sessionStorage.setItem(
       CREATIVE_DIRECTION_STORAGE_KEY,
       JSON.stringify(direction)
     );
@@ -190,7 +190,7 @@ function saveCreativeDirection(direction) {
 
 function getCreativeDirection() {
   try {
-    const value = window.localStorage.getItem(CREATIVE_DIRECTION_STORAGE_KEY);
+    const value = window.sessionStorage.getItem(CREATIVE_DIRECTION_STORAGE_KEY);
     return value ? JSON.parse(value) : null;
   } catch (error) {
     return null;
@@ -199,7 +199,7 @@ function getCreativeDirection() {
 
 function saveBannerRecommendation(recommendations) {
   try {
-    window.localStorage.setItem(
+    window.sessionStorage.setItem(
       BANNER_RECOMMENDATION_STORAGE_KEY,
       JSON.stringify(recommendations)
     );
@@ -210,7 +210,7 @@ function saveBannerRecommendation(recommendations) {
 
 function getBannerRecommendation() {
   try {
-    const value = window.localStorage.getItem(
+    const value = window.sessionStorage.getItem(
       BANNER_RECOMMENDATION_STORAGE_KEY
     );
     return value ? JSON.parse(value) : null;
@@ -253,7 +253,7 @@ function clearCreativeWorkspace() {
       CREATIVE_DIRECTION_STORAGE_KEY,
       BANNER_RECOMMENDATION_STORAGE_KEY,
       CREATIVE_ANALYSIS_SIGNATURE_STORAGE_KEY
-    ].forEach((key) => window.localStorage.removeItem(key));
+    ].forEach((key) => window.sessionStorage.removeItem(key));
   } catch (error) {
     // Ignore storage failures.
   }
@@ -482,7 +482,7 @@ function getCreativeBriefSignature(brief) {
 
 function saveCreativeAnalysisSignature(brief) {
   try {
-    window.localStorage.setItem(
+    window.sessionStorage.setItem(
       CREATIVE_ANALYSIS_SIGNATURE_STORAGE_KEY,
       getCreativeBriefSignature(brief)
     );
@@ -495,7 +495,7 @@ function hasCurrentCreativeAnalysis(brief) {
   try {
     return Boolean(
       hasCreativeBriefContent(brief) &&
-      window.localStorage.getItem(CREATIVE_ANALYSIS_SIGNATURE_STORAGE_KEY) ===
+      window.sessionStorage.getItem(CREATIVE_ANALYSIS_SIGNATURE_STORAGE_KEY) ===
         getCreativeBriefSignature(brief)
     );
   } catch (error) {
@@ -540,9 +540,9 @@ function restoreCreativeStarterBrief(brief) {
 
 function invalidateCreativeAnalysis() {
   try {
-    window.localStorage.removeItem(CREATIVE_DIRECTION_STORAGE_KEY);
-    window.localStorage.removeItem(BANNER_RECOMMENDATION_STORAGE_KEY);
-    window.localStorage.removeItem(CREATIVE_ANALYSIS_SIGNATURE_STORAGE_KEY);
+    window.sessionStorage.removeItem(CREATIVE_DIRECTION_STORAGE_KEY);
+    window.sessionStorage.removeItem(BANNER_RECOMMENDATION_STORAGE_KEY);
+    window.sessionStorage.removeItem(CREATIVE_ANALYSIS_SIGNATURE_STORAGE_KEY);
   } catch (error) {
     // The visible workspace still resets if browser storage is unavailable.
   }
@@ -1636,7 +1636,7 @@ art direction below. Where it conflicts with defaults, this input wins.
 ${creativeInput}`
     : "";
 
-  return `AI BANNER PRODUCTION PROMPT
+  return `AI BANNER PRODUCTION PROMPT 10/10
 
 BRAND
 ${brief.brand}
