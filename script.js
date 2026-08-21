@@ -70,12 +70,36 @@ const DEFAULTS = {
   product: "[SẢN PHẨM / CHỦ THỂ]",
   size: "1920 × 700 px",
   message: "[THÔNG ĐIỆP CHÍNH]",
-  cta: "[CTA]",
-  colors: "[MÀU SẮC MONG MUỐN]",
-  style: "[PHONG CÁCH]",
-  audience: "[ĐỐI TƯỢNG KHÁCH HÀNG]",
-  goal: "[MỤC TIÊU BANNER]",
-  additional: "[THÔNG TIN BỔ SUNG]"
+  colors: "",
+  additional: "",
+  layout: "",
+  audience: "",
+  goal: "",
+  cta: "",
+  styleTags: "",
+  logoPosition: "bottom-left",
+  logoScale: "8"
+};
+
+/* Short, resource-light Vietnamese phrases describing each product-layout
+   chip. Reused as-is in both the full text prompt (buildPrompt) and the
+   compact AI image prompt (buildImagePrompt) so one click drives both,
+   instead of maintaining two descriptions. Keys match the data-value of
+   each #layout chip option. */
+const LAYOUT_INSTRUCTIONS = {
+  center: "sản phẩm đặt chính giữa khung hình, bố cục cân đối hai bên",
+  left: "sản phẩm lệch trái, chừa khoảng trống bên phải cho chữ",
+  right: "sản phẩm lệch phải, chừa khoảng trống bên trái cho chữ",
+  multi: "nhiều sản phẩm dàn lớp theo chiều sâu (tiền cảnh – trung cảnh – hậu cảnh), không nhân bản sản phẩm"
+};
+
+/* Which corner text to leave empty for the real logo overlay, keyed by the
+   #logoPosition chip value. */
+const LOGO_CORNER_LABELS = {
+  "bottom-left": "bottom-left corner",
+  "bottom-right": "bottom-right corner",
+  "top-left": "top-left corner",
+  "top-right": "top-right corner"
 };
 
 /* ==========================================================================
@@ -1078,14 +1102,14 @@ function renderPromptByMode(mode){
     out.textContent=mode==="direction"
       ? "ĐỊNH HƯỚNG SÁNG TẠO MẪU\n\nBIG IDEA\n[Ý TƯỞNG LỚN]\n\nMOOD & TONE\n[MOOD / CẢM XÚC]\n\nVISUAL DIRECTION\n[HƯỚNG HÌNH ẢNH]\n\nĐiền brief ở phần 01 và bấm “Tạo prompt” để hệ thống hoàn thiện phần này."
       : mode==="editable"
-        ? "BRIEF MẪU CÓ THỂ CHỈNH SỬA\n\nThương hiệu: [THƯƠNG HIỆU]\nSản phẩm: [SẢN PHẨM / CHỦ THỂ]\nThông điệp: [THÔNG ĐIỆP CHÍNH]\nMục tiêu: [MỤC TIÊU BANNER]\n\nĐiền thông tin ở phần 01, sau đó bấm “Tạo prompt”."
+        ? "BRIEF MẪU CÓ THỂ CHỈNH SỬA\n\nThương hiệu: [THƯƠNG HIỆU]\nSản phẩm: [SẢN PHẨM / CHỦ THỂ]\nThông điệp: [THÔNG ĐIỆP CHÍNH]\n\nĐiền thông tin ở phần 01, sau đó bấm “Tạo prompt”."
         : template;
     setActivePromptMode(mode);
     document.querySelectorAll(".prompt-mode-tab").forEach(x=>x.classList.toggle("active",x.dataset.promptMode===mode));
     return;
   }
   const d=getCreativeDirection(), b=collectBrief();
-  out.textContent=mode==="direction"?directionToPromptText(d):mode==="editable"?`CREATIVE BRIEF\nBrand: ${b.brand||""}\nProduct: ${b.product||""}\nMessage: ${b.message||""}\nGoal: ${b.goal||""}\n\nCREATIVE DIRECTION\n${directionToPromptText(d)}\n\nBANNER PROMPT\n${full}`:full;
+  out.textContent=mode==="direction"?directionToPromptText(d):mode==="editable"?`CREATIVE BRIEF\nBrand: ${b.brand||""}\nProduct: ${b.product||""}\nMessage: ${b.message||""}\n\nCREATIVE DIRECTION\n${directionToPromptText(d)}\n\nBANNER PROMPT\n${full}`:full;
   setActivePromptMode(mode);
   document.querySelectorAll(".prompt-mode-tab").forEach(x=>x.classList.toggle("active",x.dataset.promptMode===mode));
 }
@@ -1347,26 +1371,744 @@ function setCreativeInputNote() {
   note.hidden = !getStoredCreativeInput();
 }
 
-function compactBannerBriefForm() {
-  const grid = document.querySelector("#bannerForm .form-grid");
-  if (!grid || document.querySelector("#bannerForm .advanced-brief-fields")) return;
+/* Turns any arbitrary hex (from the manual color wheel) into a rough
+   Vietnamese color name — same idea as the preset labels, just computed
+   instead of hand-picked, so a custom pick reads as "Xanh dương đậm ·
+   #1A4FBF" instead of a bare hex nobody can picture. Classifies by hue
+   bucket, with a "nhạt"/"đậm" modifier from lightness, and falls back to
+   Trắng/Xám/Đen for anything with almost no saturation. */
+function nameColorFromHex(hex) {
+  const clean = hex.replace("#", "");
+  const r = parseInt(clean.slice(0, 2), 16) / 255;
+  const g = parseInt(clean.slice(2, 4), 16) / 255;
+  const b = parseInt(clean.slice(4, 6), 16) / 255;
 
-  const advancedIds = ["cta", "colors", "style", "additional"];
-  const advancedFields = advancedIds
-    .map((id) => document.getElementById(id)?.parentElement)
-    .filter(Boolean);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  const d = max - min;
+  const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
 
-  if (!advancedFields.length) return;
+  if (l < 0.1) return "Đen";
+  if (l > 0.95) return "Trắng";
+  if (s < 0.08) return "Xám";
 
-  const details = document.createElement("details");
-  const advancedGrid = document.createElement("div");
+  let h;
+  if (d === 0) h = 0;
+  else if (max === r) h = 60 * (((g - b) / d) % 6);
+  else if (max === g) h = 60 * ((b - r) / d + 2);
+  else h = 60 * ((r - g) / d + 4);
+  if (h < 0) h += 360;
 
-  details.className = "advanced-brief-fields";
-  details.innerHTML = "<summary>Thông tin nâng cao: CTA, màu sắc, phong cách và ghi chú</summary>";
-  advancedGrid.className = "form-grid advanced-brief-grid";
-  advancedFields.forEach((field) => advancedGrid.append(field));
-  details.append(advancedGrid);
-  grid.insertAdjacentElement("afterend", details);
+  let base;
+  if (h < 12 || h >= 348) base = "Đỏ";
+  else if (h < 40) base = "Cam";
+  else if (h < 65) base = "Vàng";
+  else if (h < 150) base = "Xanh lá";
+  else if (h < 185) base = "Ngọc";
+  else if (h < 220) base = "Xanh dương";
+  else if (h < 255) base = "Chàm";
+  else if (h < 290) base = "Tím";
+  else if (h < 330) base = "Hồng cánh sen";
+  else base = "Hồng";
+
+  if (l > 0.82) return `${base} nhạt`;
+  if (l < 0.25) return `${base} đậm`;
+  return base;
+}
+
+/* Color picker next to the logo: a row of quick preset swatches for anyone
+   who just wants "a blue" or "a red", plus a native color-wheel swatch at
+   the end for people who want to dial in an exact hex by hand. Both paths
+   add straight to the same removable chip list, synced into the hidden
+   #colors field so buildPrompt() can fold it into the prompt as an
+   optional "Màu sắc mong muốn" line. */
+function setupColorPicker() {
+  const swatchButton = document.getElementById("colorSwatchButton");
+  const swatchPreview = document.getElementById("colorSwatchPreview");
+  const presetList = document.getElementById("colorPresetList");
+  const chipList = document.getElementById("colorChipList");
+  const colorsField = document.getElementById("colors");
+  if (!swatchButton || !chipList || !colorsField) return;
+  if (chipList.dataset.wired) return;
+  chipList.dataset.wired = "true";
+
+  const chips = [];
+
+  // Maps known preset hex codes back to their Vietnamese name, so a chip
+  // added from a named preset still reads as "Đỏ · #E53935" instead of
+  // just the hex — same clarity as the preset pill it came from. Anything
+  // not in this map (a manual color-wheel pick) falls back to
+  // nameColorFromHex() further down.
+  const presetNames = {};
+  if (presetList) {
+    presetList.querySelectorAll(".color-preset[data-hex]").forEach((preset) => {
+      if (preset.dataset.name) presetNames[preset.dataset.hex.toUpperCase()] = preset.dataset.name;
+    });
+  }
+
+  /* ---- Custom color-picker popup ----
+     A self-drawn saturation/value square + hue strip + RGB fields, with
+     OK / Huỷ built right into the same panel. This replaces the native
+     <input type="color"> dialog, which has no confirm/cancel of its own
+     and can't be reached from outside code to add any. Everything here
+     only touches a *pending* HSV/hex value; addColor() (below) is only
+     ever called when the person taps OK, and Huỷ (or clicking outside)
+     just closes the panel and throws the pending value away. */
+  const panel = document.getElementById("colorPickerPanel");
+  const svArea = document.getElementById("colorPickerSV");
+  const svThumb = document.getElementById("colorPickerSVThumb");
+  const hueArea = document.getElementById("colorPickerHue");
+  const hueThumb = document.getElementById("colorPickerHueThumb");
+  const rInput = document.getElementById("colorPickerR");
+  const gInput = document.getElementById("colorPickerG");
+  const bInput = document.getElementById("colorPickerB");
+  const hexLabel = document.getElementById("colorPickerHex");
+  const okBtn = document.getElementById("colorPickerOk");
+  const cancelBtn = document.getElementById("colorPickerCancel");
+
+  const hasCustomPicker = panel && svArea && svThumb && hueArea && hueThumb && rInput && gInput && bInput;
+
+  // Only starts showing a solid color on the swatch button once the person
+  // has actually confirmed a pick with OK — before that (including on a
+  // fresh page load) the button keeps its rainbow "pick a color" icon.
+  let hasConfirmedColor = false;
+  let lastConfirmedHex = "#7D8CFF";
+  let pending = hexToHsv(lastConfirmedHex); // { h: 0-360, s: 0-100, v: 0-100 }
+
+  function setSwatchColor(hex) {
+    if (swatchPreview) swatchPreview.style.background = hex;
+    else swatchButton.style.background = hex;
+  }
+
+  // Clears any inline color so the button falls back to its own CSS
+  // background — the rainbow conic-gradient icon.
+  function clearSwatchColor() {
+    if (swatchPreview) swatchPreview.style.background = "";
+    else swatchButton.style.background = "";
+  }
+
+  function applySwatchDisplay() {
+    if (hasConfirmedColor) setSwatchColor(lastConfirmedHex);
+    else clearSwatchColor();
+  }
+
+  function pendingHex() {
+    const { r, g, b } = hsvToRgb(pending.h, pending.s, pending.v);
+    return rgbToHex(r, g, b);
+  }
+
+  // Repaints the SV square, both thumbs, the RGB number fields and the
+  // hex label from the current `pending` HSV state. Called after every
+  // drag step and every manual RGB edit, but never touches the chip list.
+  function renderPending() {
+    const hex = pendingHex();
+    const { r, g, b } = hsvToRgb(pending.h, pending.s, pending.v);
+
+    svArea.style.backgroundColor = `hsl(${pending.h}, 100%, 50%)`;
+    svThumb.style.left = `${pending.s}%`;
+    svThumb.style.top = `${100 - pending.v}%`;
+    hueThumb.style.left = `${(pending.h / 360) * 100}%`;
+
+    rInput.value = r;
+    gInput.value = g;
+    bInput.value = b;
+    if (hexLabel) hexLabel.textContent = hex;
+
+    setSwatchColor(hex);
+  }
+
+  function openPanel() {
+    if (!hasCustomPicker) return;
+    // Moved to <body> once, so a scrollable/clipped ancestor card can
+    // never crop part of the panel off (that's what was hiding the OK
+    // button before) — position is computed fresh from the button's
+    // current screen location every time it opens.
+    if (panel.parentElement !== document.body) document.body.appendChild(panel);
+    const rect = swatchButton.getBoundingClientRect();
+    const panelWidth = 220;
+    let left = rect.left;
+    if (left + panelWidth > window.innerWidth - 8) left = window.innerWidth - panelWidth - 8;
+    if (left < 8) left = 8;
+    panel.style.left = `${left}px`;
+    panel.style.top = `${rect.bottom + 8}px`;
+
+    pending = hexToHsv(hasConfirmedColor ? lastConfirmedHex : "#7D8CFF");
+    renderPending();
+    panel.hidden = false;
+    swatchButton.setAttribute("aria-expanded", "true");
+  }
+
+  function closePanel() {
+    if (!hasCustomPicker) return;
+    panel.hidden = true;
+    swatchButton.setAttribute("aria-expanded", "false");
+    applySwatchDisplay();
+  }
+
+  if (hasCustomPicker) {
+    swatchButton.addEventListener("click", (event) => {
+      event.stopPropagation();
+      if (panel.hidden) openPanel();
+      else closePanel();
+    });
+
+    panel.addEventListener("click", (event) => event.stopPropagation());
+
+    // Clicking anywhere outside the panel closes it without confirming —
+    // same intent as Huỷ, just via the usual "click away" gesture.
+    document.addEventListener("click", () => {
+      if (!panel.hidden) closePanel();
+    });
+
+    // Dragging inside the saturation/value square updates saturation
+    // (x-axis) and value (y-axis) live; nothing is added to the chip
+    // list until OK is pressed.
+    function handleSvPointer(event) {
+      const rect = svArea.getBoundingClientRect();
+      const x = Math.min(Math.max(event.clientX - rect.left, 0), rect.width);
+      const y = Math.min(Math.max(event.clientY - rect.top, 0), rect.height);
+      pending.s = rect.width === 0 ? 0 : (x / rect.width) * 100;
+      pending.v = rect.height === 0 ? 0 : 100 - (y / rect.height) * 100;
+      renderPending();
+    }
+
+    svArea.addEventListener("pointerdown", (event) => {
+      svArea.setPointerCapture(event.pointerId);
+      handleSvPointer(event);
+      const onMove = (moveEvent) => handleSvPointer(moveEvent);
+      const onUp = () => {
+        svArea.removeEventListener("pointermove", onMove);
+        svArea.removeEventListener("pointerup", onUp);
+      };
+      svArea.addEventListener("pointermove", onMove);
+      svArea.addEventListener("pointerup", onUp);
+    });
+
+    // Dragging the hue strip rotates the base hue, keeping current
+    // saturation/value untouched.
+    function handleHuePointer(event) {
+      const rect = hueArea.getBoundingClientRect();
+      const x = Math.min(Math.max(event.clientX - rect.left, 0), rect.width);
+      pending.h = rect.width === 0 ? 0 : (x / rect.width) * 360;
+      renderPending();
+    }
+
+    hueArea.addEventListener("pointerdown", (event) => {
+      hueArea.setPointerCapture(event.pointerId);
+      handleHuePointer(event);
+      const onMove = (moveEvent) => handleHuePointer(moveEvent);
+      const onUp = () => {
+        hueArea.removeEventListener("pointermove", onMove);
+        hueArea.removeEventListener("pointerup", onUp);
+      };
+      hueArea.addEventListener("pointermove", onMove);
+      hueArea.addEventListener("pointerup", onUp);
+    });
+
+    // Typing an exact R/G/B value re-derives hue/saturation/value from
+    // it, so the square + strip stay in sync with manual entry too.
+    function handleRgbInput() {
+      const r = Math.min(255, Math.max(0, Number(rInput.value) || 0));
+      const g = Math.min(255, Math.max(0, Number(gInput.value) || 0));
+      const b = Math.min(255, Math.max(0, Number(bInput.value) || 0));
+      pending = rgbToHsv(r, g, b);
+      renderPending();
+    }
+    [rInput, gInput, bInput].forEach((input) => {
+      input.addEventListener("change", handleRgbInput);
+    });
+
+    // OK: commit the pending color as a chip, remember it as the new
+    // "last confirmed" starting point, close the panel.
+    if (okBtn) {
+      okBtn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const hex = pendingHex();
+        addColor(hex);
+        lastConfirmedHex = hex;
+        hasConfirmedColor = true;
+        closePanel();
+      });
+    }
+
+    // Huỷ: throw away the pending pick, panel closes, nothing added —
+    // swatch drops back to the last confirmed color.
+    if (cancelBtn) {
+      cancelBtn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        closePanel();
+      });
+    }
+  }
+
+  function syncColorsField() {
+    colorsField.value = chips.join(", ");
+    colorsField.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+
+  function renderChips() {
+    chipList.innerHTML = chips
+      .map((hex) => {
+        const label = `${presetNames[hex] || nameColorFromHex(hex)} · ${hex}`;
+        return `
+      <span class="color-chip" data-hex="${hex}">
+        <span class="color-chip-dot" style="background:${hex}"></span>
+        ${label}
+        <button type="button" class="color-chip-remove" data-remove="${hex}" aria-label="Xoá màu ${hex}">×</button>
+      </span>`;
+      })
+      .join("");
+  }
+
+  function addColor(hex) {
+    const normalized = hex.toUpperCase();
+    if (chips.includes(normalized)) return;
+    chips.push(normalized);
+    syncColorsField();
+    renderChips();
+  }
+
+  if (presetList) {
+    presetList.querySelectorAll(".color-preset[data-hex]").forEach((preset) => {
+      preset.addEventListener("click", () => addColor(preset.dataset.hex));
+    });
+  }
+
+  chipList.addEventListener("click", (event) => {
+    const hex = event.target?.dataset?.remove;
+    if (!hex) return;
+    const chipIndex = chips.indexOf(hex);
+    if (chipIndex === -1) return;
+    chips.splice(chipIndex, 1);
+    syncColorsField();
+    renderChips();
+  });
+
+  // Exposed so a full form reset (new concept) can drop the picker's chip
+  // state along with the field it feeds, instead of leaving stale chips.
+  chipList.clearColorChips = () => {
+    chips.length = 0;
+    syncColorsField();
+    renderChips();
+  };
+
+  // Exposed so the logo upload flow can drop in the colors it auto-extracts
+  // from the logo file, through the exact same add-a-chip path as the "+
+  // Thêm màu" button (same de-dup, same field sync).
+  chipList.addColorChip = addColor;
+}
+
+/* Holds the customer's uploaded logo (as a data URL) for the lifetime of the
+   current concept. Read by generateImage()/buildImagePrompt() so the AI
+   image and its prompt both account for a real logo being layered on top —
+   see setupLogoUpload() below for why we never ask the AI to draw the logo
+   itself. */
+let uploadedLogo = null;
+
+/* Moves/resizes the real-logo overlay preview to match the #logoPosition
+   chip and #logoScale slider currently selected. Kept as a plain DOM read
+   (not part of collectBrief) since it needs to run on every chip/slider
+   change, not only when a prompt is generated. */
+function positionLogoOverlay(overlay) {
+  const position = fieldValue("logoPosition", DEFAULTS.logoPosition);
+  const scale = Number(fieldValue("logoScale", DEFAULTS.logoScale)) || Number(DEFAULTS.logoScale);
+
+  overlay.classList.remove(
+    "logo-pos-bottom-left",
+    "logo-pos-bottom-right",
+    "logo-pos-top-left",
+    "logo-pos-top-right"
+  );
+  overlay.classList.add(`logo-pos-${position}`);
+  overlay.style.maxWidth = `${scale}%`;
+  overlay.style.maxHeight = `${scale * 1.4}%`;
+
+  const scaleLabel = document.getElementById("logoScaleValue");
+  if (scaleLabel) scaleLabel.textContent = `${scale}%`;
+}
+
+/* Wires the logo position chips + scale slider once, and keeps the on-
+   screen overlay preview in sync whenever either changes — even before an
+   image has been generated, so switching corners never looks broken. */
+function setupLogoPlacementControls() {
+  const positionGroup = document.querySelector('[data-chip-group="logoPosition"]');
+  const scaleInput = document.getElementById("logoScale");
+  if (positionGroup?.dataset.placementWired && scaleInput?.dataset.placementWired) return;
+
+  const refreshOverlay = () => {
+    const fileInput = document.getElementById("logoFileInput");
+    if (fileInput?.applyLogoOverlay) fileInput.applyLogoOverlay();
+  };
+
+  if (positionGroup && !positionGroup.dataset.placementWired) {
+    positionGroup.dataset.placementWired = "true";
+    positionGroup.addEventListener("click", refreshOverlay);
+  }
+
+  if (scaleInput && !scaleInput.dataset.placementWired) {
+    scaleInput.dataset.placementWired = "true";
+    scaleInput.addEventListener("input", () => {
+      const scaleLabel = document.getElementById("logoScaleValue");
+      if (scaleLabel) scaleLabel.textContent = `${scaleInput.value}%`;
+      refreshOverlay();
+    });
+  }
+}
+
+function rgbToHex(r, g, b) {
+  return (
+    "#" +
+    [r, g, b]
+      .map((value) => Math.max(0, Math.min(255, value)).toString(16).padStart(2, "0"))
+      .join("")
+      .toUpperCase()
+  );
+}
+
+/* HSV <-> RGB/hex helpers for the custom color-picker panel: the SV
+   square drags in saturation/value, the strip drags in hue, and the R/G/B
+   fields need the reverse conversion — this trio covers every direction
+   the panel needs without pulling in an external color library. */
+function hsvToRgb(h, s, v) {
+  s /= 100;
+  v /= 100;
+  const c = v * s;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = v - c;
+  let r = 0, g = 0, b = 0;
+  if (h < 60) [r, g, b] = [c, x, 0];
+  else if (h < 120) [r, g, b] = [x, c, 0];
+  else if (h < 180) [r, g, b] = [0, c, x];
+  else if (h < 240) [r, g, b] = [0, x, c];
+  else if (h < 300) [r, g, b] = [x, 0, c];
+  else [r, g, b] = [c, 0, x];
+  return {
+    r: Math.round((r + m) * 255),
+    g: Math.round((g + m) * 255),
+    b: Math.round((b + m) * 255),
+  };
+}
+
+function rgbToHsv(r, g, b) {
+  r /= 255;
+  g /= 255;
+  b /= 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const d = max - min;
+  let h = 0;
+  if (d !== 0) {
+    if (max === r) h = 60 * (((g - b) / d) % 6);
+    else if (max === g) h = 60 * ((b - r) / d + 2);
+    else h = 60 * ((r - g) / d + 4);
+  }
+  if (h < 0) h += 360;
+  const s = max === 0 ? 0 : (d / max) * 100;
+  const v = max * 100;
+  return { h, s, v };
+}
+
+function hexToHsv(hex) {
+  const clean = hex.replace("#", "");
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return rgbToHsv(r, g, b);
+}
+
+/* Samples a small canvas render of the logo and returns its most common
+   colors as hex strings. Near-white/near-black pixels are skipped since most
+   logo files are dominated by transparent or plain background, not the
+   brand's actual accent colors; quantizing to 24-unit buckets groups near-
+   identical shades (anti-aliased edges) into one result instead of dozens. */
+function extractDominantColorsFromImage(imgEl, maxColors = 3) {
+  const size = 48;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return [];
+
+  ctx.drawImage(imgEl, 0, 0, size, size);
+
+  let pixels;
+  try {
+    pixels = ctx.getImageData(0, 0, size, size).data;
+  } catch (error) {
+    // Shouldn't happen for a same-origin data: URL, but fail quietly rather
+    // than block the rest of the upload flow if a browser disagrees.
+    return [];
+  }
+
+  const buckets = new Map();
+  for (let i = 0; i < pixels.length; i += 4) {
+    const [r, g, b, a] = [pixels[i], pixels[i + 1], pixels[i + 2], pixels[i + 3]];
+    if (a < 128) continue;
+    const brightness = (r + g + b) / 3;
+    if (brightness > 245 || brightness < 12) continue;
+    const key = `${Math.round(r / 24) * 24},${Math.round(g / 24) * 24},${Math.round(b / 24) * 24}`;
+    buckets.set(key, (buckets.get(key) || 0) + 1);
+  }
+
+  return [...buckets.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, maxColors)
+    .map(([key]) => {
+      const [r, g, b] = key.split(",").map(Number);
+      return rgbToHex(r, g, b);
+    });
+}
+
+/* Turns a file name like "lumin-studio_logo_final.png" into a starting guess
+   "Lumin Studio Final" for the brand field — never overwrites text the
+   person already typed, just saves a little typing when the field is
+   empty. */
+function guessBrandNameFromFileName(fileName) {
+  return fileName
+    .replace(/\.[^.]+$/, "")
+    .replace(/[-_]+/g, " ")
+    .replace(/\blogo\b/gi, "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
+/* Logo upload under the "brand" field. Deliberately does NOT try to feed the
+   logo into the AI image generator — text-to-image models routinely mangle
+   real logos/wordmarks, so asking the AI to redraw one is worse than not
+   having a logo at all. Instead: (1) the logo's own dominant colors are
+   auto-added to the color picker so a customer who only has a logo file
+   still gets a usable palette without picking colors by hand, and (2) once
+   a banner is generated, the real logo file is layered on top of it (see
+   generateImage()) — the prompt just asks the AI to leave that corner
+   empty. */
+function setupLogoUpload() {
+  const fileInput = document.getElementById("logoFileInput");
+  const uploadBtn = document.getElementById("logoUploadBtn");
+  const previewWrap = document.getElementById("logoPreviewWrap");
+  const previewImg = document.getElementById("logoPreviewImg");
+  const removeBtn = document.getElementById("logoRemoveBtn");
+  const brandField = document.getElementById("brand");
+  if (!fileInput || !uploadBtn || !previewWrap || !previewImg || !removeBtn || !brandField) return;
+  if (fileInput.dataset.wired) return;
+  fileInput.dataset.wired = "true";
+
+  function applyOverlayToGeneratedImage() {
+    const overlay = document.getElementById("logoOverlayImg");
+    if (!overlay) return;
+    const generated = document.getElementById("generatedImage");
+    if (uploadedLogo && generated && !generated.hidden) {
+      overlay.src = uploadedLogo.dataUrl;
+      overlay.hidden = false;
+      positionLogoOverlay(overlay);
+    } else {
+      overlay.hidden = true;
+    }
+    const downloadBtn = document.getElementById("downloadWithLogoBtn");
+    if (downloadBtn) downloadBtn.hidden = overlay.hidden;
+  }
+
+  function handleFile(file) {
+    if (!file || !file.type.startsWith("image/")) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = reader.result;
+      previewImg.src = dataUrl;
+      previewImg.onload = () => {
+        uploadedLogo = { dataUrl };
+        uploadBtn.hidden = true;
+        previewWrap.hidden = false;
+        applyOverlayToGeneratedImage();
+
+        const extracted = extractDominantColorsFromImage(previewImg);
+        const chipList = document.getElementById("colorChipList");
+        if (chipList?.addColorChip) extracted.forEach((hex) => chipList.addColorChip(hex));
+
+        if (!brandField.value.trim()) {
+          const guess = guessBrandNameFromFileName(file.name);
+          if (guess) brandField.value = guess;
+        }
+
+        const toast = document.getElementById("toast");
+        if (toast && extracted.length) {
+          showToastOn(toast, `Đã tự động lấy ${extracted.length} màu chủ đạo từ logo.`, 2400);
+        }
+      };
+    };
+    reader.readAsDataURL(file);
+  }
+
+  uploadBtn.addEventListener("click", () => fileInput.click());
+  previewImg.addEventListener("click", () => fileInput.click());
+
+  fileInput.addEventListener("change", () => {
+    const file = fileInput.files?.[0];
+    if (file) handleFile(file);
+  });
+
+  removeBtn.addEventListener("click", (event) => {
+    event.stopPropagation();
+    uploadedLogo = null;
+    fileInput.value = "";
+    previewWrap.hidden = true;
+    uploadBtn.hidden = false;
+    applyOverlayToGeneratedImage();
+  });
+
+  // Exposed so a full form reset (new concept) also drops the uploaded
+  // logo, instead of carrying it into a brief it no longer belongs to.
+  fileInput.clearUploadedLogo = () => {
+    uploadedLogo = null;
+    fileInput.value = "";
+    previewWrap.hidden = true;
+    uploadBtn.hidden = false;
+    applyOverlayToGeneratedImage();
+  };
+
+  // Exposed so generateImage() can show/hide the overlay once a new banner
+  // finishes rendering, without this function needing to know about it.
+  fileInput.applyLogoOverlay = applyOverlayToGeneratedImage;
+}
+
+/* ==========================================================================
+   CHIP SELECTORS
+   Generic single/multi-select pill groups (size, layout, audience, goal,
+   cta, styleTags, logoPosition) so the customer picks instead of typing.
+   Each group is a <div class="chip-group" data-chip-group="fieldId"> full
+   of <button class="chip-option" data-value="..."> chips, syncing straight
+   into the existing hidden <input id="fieldId"> — so collectBrief() and
+   buildPrompt() need no separate code path for chip-driven vs typed
+   fields. One shared handler keeps this cheap to run and cheap to extend.
+   ========================================================================== */
+function setupChipGroups() {
+  document.querySelectorAll(".chip-group[data-chip-group]").forEach((group) => {
+    const name = group.dataset.chipGroup;
+    const hiddenInput = document.getElementById(name);
+    if (!hiddenInput) return;
+
+    const mode = group.dataset.mode || "single";
+    // "+ Khác" trigger (if this group has one) stays fixed at the end of the
+    // group; custom chips the customer types get inserted just before it.
+    const trigger = group.querySelector(".chip-custom[data-custom-trigger]");
+
+    // "Đặt logo góc nào" uses its own .chip-corner markup (small squares,
+    // no text) instead of the default .chip-option pill — include it here
+    // too, or these buttons never get a click handler, never gain the
+    // .active state, and never write into the hidden #logoPosition field.
+    const presetChips = () =>
+      Array.from(group.querySelectorAll(".chip-option:not(.chip-custom), .chip-corner"));
+
+    const syncField = () => {
+      const activeValues = presetChips()
+        .filter((chip) => chip.classList.contains("active"))
+        .map((chip) => chip.dataset.value)
+        .filter((value) => value !== "");
+      hiddenInput.value = activeValues.join(", ");
+      hiddenInput.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+
+    const selectSingle = (chip) => {
+      presetChips().forEach((other) => other.classList.toggle("active", other === chip));
+    };
+
+    const wireChip = (chip) => {
+      chip.addEventListener("click", () => {
+        if (mode === "single") {
+          selectSingle(chip);
+        } else {
+          chip.classList.toggle("active");
+        }
+        syncField();
+      });
+    };
+
+    // Turns a typed value into a real chip (pill with a × to remove),
+    // inserted right before the "+ Khác" trigger so it reads like any
+    // other option and participates in the same single/multi select logic.
+    const addCustomChip = (value) => {
+      if (mode === "single") {
+        presetChips().forEach((chip) => chip.classList.remove("active"));
+      }
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "chip-option chip-custom-value active";
+      chip.dataset.value = value;
+      chip.innerHTML = `<span class="chip-custom-text"></span><span class="chip-remove" aria-label="Xoá">×</span>`;
+      chip.querySelector(".chip-custom-text").textContent = value;
+      chip.addEventListener("click", (event) => {
+        if (event.target.closest(".chip-remove")) {
+          chip.remove();
+          syncField();
+          return;
+        }
+        if (mode === "single") {
+          selectSingle(chip);
+        } else {
+          chip.classList.toggle("active");
+        }
+        syncField();
+      });
+      trigger.insertAdjacentElement("beforebegin", chip);
+      syncField();
+    };
+
+    // Swaps the "+ Khác" button for a small inline text input; committing
+    // (Enter or blur) turns non-empty text into a chip and restores the
+    // button, so the group never needs a separate textarea for one-offs.
+    const wireCustomTrigger = () => {
+      trigger.addEventListener("click", () => {
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "chip-custom-input";
+        input.placeholder = trigger.dataset.placeholder || "Nhập nội dung...";
+        trigger.replaceWith(input);
+        input.focus();
+
+        let committed = false;
+        const commit = () => {
+          if (committed) return;
+          committed = true;
+          const value = input.value.trim();
+          input.replaceWith(trigger);
+          if (value) addCustomChip(value);
+        };
+
+        input.addEventListener("keydown", (event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            commit();
+          } else if (event.key === "Escape") {
+            committed = true;
+            input.replaceWith(trigger);
+          }
+        });
+        input.addEventListener("blur", commit);
+      });
+    };
+
+    // Exposed so resetBannerFormForNewConcept() can put each group back to
+    // its default chip (first chip for single-select, none for
+    // multi-select) instead of leaving a stale pick behind.
+    group.resetChipGroup = () => {
+      group.querySelectorAll(".chip-custom-value").forEach((chip) => chip.remove());
+      presetChips().forEach((chip, index) => {
+        chip.classList.toggle("active", mode === "single" && index === 0);
+      });
+      syncField();
+    };
+
+    if (group.dataset.wired) return;
+    group.dataset.wired = "true";
+
+    presetChips().forEach(wireChip);
+    if (trigger) wireCustomTrigger();
+
+    group.resetChipGroup();
+  });
 }
 
 /* Wires up the brief form's buttons (Generate / Generate Image / Copy) once.
@@ -1377,7 +2119,10 @@ function wireBannerFormControls() {
   const form = document.getElementById("bannerForm");
   if (!form) return;
 
-  compactBannerBriefForm();
+  setupChipGroups();
+  setupColorPicker();
+  setupLogoUpload();
+  setupLogoPlacementControls();
   setupPromptModes();
 
   form.addEventListener("submit", (event) => {
@@ -1412,13 +2157,19 @@ function prefillBannerFormFromCreativeBrief() {
   const brief = getCreativeBrief();
   if (!brief) return;
 
+  // The Creative Starter form (top of the homepage) still separates message /
+  // audience / goal — fold them into the single "message" field the brief
+  // form now uses, so a customer coming from that starter loses no context.
+  const combinedMessage = [
+    brief.message,
+    brief.audience ? `Đối tượng: ${brief.audience}` : "",
+    brief.goal ? `Mục tiêu: ${brief.goal}` : ""
+  ].filter(Boolean).join("\n");
+
   const fields = {
     brand: brief.brand,
     product: brief.product,
-    size: brief.size,
-    message: brief.message,
-    audience: brief.audience,
-    goal: brief.goal,
+    message: combinedMessage,
     additional: brief.additional
   };
 
@@ -1440,19 +2191,30 @@ function resetBannerFormForNewConcept() {
   const form = document.getElementById("bannerForm");
   if (form) form.reset();
 
-  ["brand", "product", "message", "cta", "colors", "style", "audience", "goal", "additional"].forEach((id) => {
+  ["brand", "product", "message", "additional", "colors"].forEach((id) => {
     const field = document.getElementById(id);
     if (field) field.value = "";
   });
 
-  const size = document.getElementById("size");
-  if (size) size.value = "1920 × 700 px";
+  document.querySelectorAll(".chip-group[data-chip-group]").forEach((group) => {
+    if (group.resetChipGroup) group.resetChipGroup();
+  });
+
+  const logoScaleInput = document.getElementById("logoScale");
+  if (logoScaleInput) {
+    logoScaleInput.value = DEFAULTS.logoScale;
+    const scaleLabel = document.getElementById("logoScaleValue");
+    if (scaleLabel) scaleLabel.textContent = `${DEFAULTS.logoScale}%`;
+  }
+
+  const colorChipList = document.getElementById("colorChipList");
+  if (colorChipList?.clearColorChips) colorChipList.clearColorChips();
+
+  const logoFileInput = document.getElementById("logoFileInput");
+  if (logoFileInput?.clearUploadedLogo) logoFileInput.clearUploadedLogo();
 
   const creativeNote = document.getElementById("creativeInputNote");
   if (creativeNote) creativeNote.hidden = true;
-
-  const advancedFields = document.querySelector("#bannerForm .advanced-brief-fields");
-  if (advancedFields) advancedFields.open = false;
 
   const output = document.getElementById("promptOutput");
   if (output) {
@@ -1613,13 +2375,26 @@ function collectBrief() {
     product: fieldValue("product", DEFAULTS.product),
     size: fieldValue("size", DEFAULTS.size),
     message: fieldValue("message", DEFAULTS.message),
-    cta: fieldValue("cta", DEFAULTS.cta),
     colors: fieldValue("colors", DEFAULTS.colors),
-    style: fieldValue("style", DEFAULTS.style),
+    additional: fieldValue("additional", DEFAULTS.additional),
+    layout: fieldValue("layout", DEFAULTS.layout),
     audience: fieldValue("audience", DEFAULTS.audience),
     goal: fieldValue("goal", DEFAULTS.goal),
-    additional: fieldValue("additional", DEFAULTS.additional)
+    cta: fieldValue("cta", DEFAULTS.cta),
+    styleTags: fieldValue("styleTags", DEFAULTS.styleTags),
+    logoPosition: fieldValue("logoPosition", DEFAULTS.logoPosition),
+    logoScale: fieldValue("logoScale", DEFAULTS.logoScale)
   };
+}
+
+/* Folds the "Đối tượng" / "Mục tiêu" chip picks into the campaign message,
+   the same shape the message field already used when audience/goal were
+   free-typed — so buildPrompt() needs only one combined string. */
+function combinedCampaignMessage(brief) {
+  const lines = [brief.message || DEFAULTS.message];
+  if (brief.audience) lines.push(`Đối tượng: ${brief.audience}`);
+  if (brief.goal) lines.push(`Mục tiêu: ${brief.goal}`);
+  return lines.join("\n");
 }
 
 function buildPrompt(type, brief, includeCreativeInput = true) {
@@ -1636,6 +2411,18 @@ art direction below. Where it conflicts with defaults, this input wins.
 ${creativeInput}`
     : "";
 
+  // "additional" carries any genuinely free-form notes; style tags, CTA and
+  // color chips (all picked, not typed) are appended as extra lines so
+  // nothing gets lost even though most of this is no longer free text.
+  const notesAndStyle = [
+    brief.additional,
+    brief.styleTags ? `Phong cách mong muốn: ${brief.styleTags}` : "",
+    brief.cta ? `CTA: "${brief.cta}"` : "",
+    brief.colors ? `Màu sắc mong muốn: ${brief.colors}` : ""
+  ].filter(Boolean).join("\n") || "Không có ghi chú thêm — hãy tự do sáng tạo phong cách phù hợp nhất với brand và sản phẩm.";
+
+  const layoutInstruction = brief.layout && LAYOUT_INSTRUCTIONS[brief.layout];
+
   return `AI BANNER PRODUCTION PROMPT 10/10
 
 BRAND
@@ -1647,30 +2434,21 @@ ${brief.product}
 CANVAS SIZE
 ${brief.size}
 
-CAMPAIGN MESSAGE
-${brief.message}
-
-CTA
-${brief.cta}
-
-TARGET AUDIENCE
-${brief.audience}
-
-CAMPAIGN GOAL
-${brief.goal}
+CAMPAIGN MESSAGE (bao gồm đối tượng khách hàng & mục tiêu banner)
+${combinedCampaignMessage(brief)}
 
 BANNER TYPE
 ${typeInfo.name}
 ${creativeInputSection}
 
-ADDITIONAL NOTES
-${brief.additional}
+STYLE, COLOR & ADDITIONAL NOTES
+${notesAndStyle}
 
 CORE OBJECTIVE
 Create one premium banner key visual that is distinctive, conversion-focused, and immediately understandable at first glance.
 
 THINKING FRAMEWORK
-1. Analyze brand personality, target audience, campaign goal, and product character.
+1. Analyze brand personality, target audience, campaign goal, and product character from the campaign message above.
 2. Build one strong BIG IDEA that can be seen instantly.
 3. Choose composition based on concept, not template.
 4. Keep storytelling clear and commercially realistic.
@@ -1678,17 +2456,11 @@ THINKING FRAMEWORK
 ART DIRECTION BY BANNER TYPE
 ${typeInfo.prompt}
 
-MOOD & TONE
-${brief.style}
-
 VISUAL CONCEPT
 Build a refined, modern, premium banner scene with a strong hero focus, controlled styling, and clear communication intent.
 
 COMPOSITION
-Use a concept-driven layout. Balance hero object, support elements, typography zones, and negative space intelligently. Avoid default left-text right-product layouts unless strategically justified.
-
-COLOR PALETTE
-${brief.colors}
+${layoutInstruction ? `Ưu tiên bố cục do khách hàng chọn: ${layoutInstruction}. ` : ""}Use a concept-driven layout. Balance hero object, support elements, typography zones, and negative space intelligently. Avoid default left-text right-product layouts unless strategically justified.
 
 LIGHTING
 Use cinematic controlled lighting to create depth, texture, and premium material realism.
@@ -1730,7 +2502,7 @@ Preserve the same concept while staying crop-safe for:
 3. 1080 x 1350
 
 FINAL DESIGN INSTRUCTION
-Design a premium ${typeInfo.name} banner for ${brief.brand}, featuring ${brief.product}, communicating ${brief.message}, with ${brief.colors} as dominant palette and ${brief.style} as visual treatment. Audience: ${brief.audience}. Goal: ${brief.goal}. Additional notes: ${brief.additional}. Deliver a production-ready agency-grade key visual.
+Design a premium ${typeInfo.name} banner for ${brief.brand}, featuring ${brief.product}, communicating ${brief.message}. Style & notes: ${notesAndStyle}. Deliver a production-ready agency-grade key visual.
 
 MASTER CREATIVE FRAMEWORK
 ${MASTER_PROMPT}`;
@@ -1768,18 +2540,32 @@ function generatePrompt() {
   showToastOn(toast, "Prompt generated successfully.", 1800);
 }
 
+// Appended to the AI image prompt when a logo has been uploaded, so the
+// generated banner leaves that corner empty instead of the AI attempting
+// (and near-guaranteed to fail at) drawing the brand's actual logo.
+function logoSpaceClause(position = DEFAULTS.logoPosition) {
+  if (!uploadedLogo) return "";
+  const corner = LOGO_CORNER_LABELS[position] || LOGO_CORNER_LABELS[DEFAULTS.logoPosition];
+  return ` Leave the ${corner} clean and empty, no text, no icon, no logo drawn there — a real brand logo will be placed there afterward.`;
+}
+
 function buildImagePrompt(type, brief) {
   const typeInfo = BANNER_LIBRARY[type];
+  const styleNotes = [brief.additional, brief.styleTags, brief.colors ? `colors: ${brief.colors}` : ""].filter(Boolean).join(", ");
+  const layoutNote = brief.layout && LAYOUT_INSTRUCTIONS[brief.layout] ? `, ${LAYOUT_INSTRUCTIONS[brief.layout]}` : "";
+  const goalNote = brief.goal ? `, mục tiêu ${brief.goal}` : "";
 
-  return `Premium ${typeInfo.name} advertising banner, creative direction for ${brief.brand}, featuring ${brief.product}, message: ${brief.message}, call to action: ${brief.cta}, target audience: ${brief.audience}, campaign goal: ${brief.goal}, style: ${brief.style}, color palette: ${brief.colors}, cinematic lighting, realistic materials, strong visual hierarchy, commercial quality, no text overlays, no watermark, high detail.`;
+  return `Premium ${typeInfo.name} advertising banner, creative direction for ${brief.brand}, featuring ${brief.product}, message: ${brief.message}${goalNote}${layoutNote}${styleNotes ? `, style: ${styleNotes}` : ""}, cinematic lighting, realistic materials, strong visual hierarchy, commercial quality, no text overlays, no watermark, high detail.${logoSpaceClause(brief.logoPosition)}`;
 }
 
 function buildFallbackImagePrompts(type, brief) {
   const typeInfo = BANNER_LIBRARY[type];
+  const styleNotes = [brief.additional, brief.styleTags, brief.colors].filter(Boolean).join(", ");
+  const layoutNote = brief.layout && LAYOUT_INSTRUCTIONS[brief.layout] ? `, ${LAYOUT_INSTRUCTIONS[brief.layout]}` : "";
 
   return [
-    `${brief.brand} ${typeInfo.name} banner, ${brief.product}, ${brief.style}, ${brief.colors}, premium ad image, no text, no watermark`,
-    `${typeInfo.name} product advertising banner, cinematic lighting, premium composition, commercial quality`
+    `${brief.brand} ${typeInfo.name} banner, ${brief.product}${layoutNote}${styleNotes ? `, ${styleNotes}` : ""}, premium ad image, no text, no watermark${logoSpaceClause(brief.logoPosition)}`,
+    `${typeInfo.name} product advertising banner, cinematic lighting, premium composition, commercial quality${logoSpaceClause(brief.logoPosition)}`
   ];
 }
 
@@ -1820,6 +2606,8 @@ async function generateImage() {
   const status = document.getElementById("imageStatus");
   const imageEl = document.getElementById("generatedImage");
   const openImageLink = document.getElementById("openImageLink");
+  const logoOverlay = document.getElementById("logoOverlayImg");
+  const downloadWithLogoBtn = document.getElementById("downloadWithLogoBtn");
 
   if (!imageButton || !status || !imageEl || !openImageLink) return;
 
@@ -1829,6 +2617,8 @@ async function generateImage() {
   status.textContent = "Dang tao hinh... vui long doi 5-20 giay.";
   imageEl.hidden = true;
   openImageLink.hidden = true;
+  if (logoOverlay) logoOverlay.hidden = true;
+  if (downloadWithLogoBtn) downloadWithLogoBtn.hidden = true;
 
   try {
     const promptCandidates = [buildImagePrompt(type, brief), ...buildFallbackImagePrompts(type, brief)];
@@ -1859,6 +2649,12 @@ async function generateImage() {
     openImageLink.hidden = false;
     status.textContent = "Da tao hinh xong. Ban co the mo full image hoac tao lai de ra version khac.";
 
+    // Layer the customer's real logo on top of the freshly generated banner
+    // (the prompt already asked the AI to leave that corner empty for it).
+    const logoFileInput = document.getElementById("logoFileInput");
+    if (logoFileInput?.applyLogoOverlay) logoFileInput.applyLogoOverlay();
+    if (downloadWithLogoBtn) downloadWithLogoBtn.onclick = () => downloadImageWithLogo(imageUrl);
+
     showToastOn(document.getElementById("toast"), "Image generated successfully.", 2000);
   } catch (error) {
     status.textContent = "Tao hinh that bai. Thu bam lai, doi prompt, hoac kiem tra ket noi mang.";
@@ -1867,6 +2663,68 @@ async function generateImage() {
   } finally {
     imageButton.disabled = false;
     imageButton.textContent = oldLabel;
+  }
+}
+
+/* Best-effort merge of the generated banner + the real logo into one
+   downloadable file, drawn on a canvas at the banner's full resolution.
+   image.pollinations.ai may or may not send CORS headers permitting canvas
+   export — when it doesn't, the merge throws and we fall back to telling
+   the person the on-screen preview (which always shows the overlay
+   correctly) is their best option instead of silently failing. */
+async function downloadImageWithLogo(imageUrl) {
+  const toast = document.getElementById("toast");
+  if (!uploadedLogo) return;
+
+  try {
+    const banner = new Image();
+    banner.crossOrigin = "anonymous";
+    await new Promise((resolve, reject) => {
+      banner.onload = resolve;
+      banner.onerror = () => reject(new Error("Banner image load failed"));
+      banner.src = imageUrl;
+    });
+
+    const logo = new Image();
+    await new Promise((resolve, reject) => {
+      logo.onload = resolve;
+      logo.onerror = () => reject(new Error("Logo image load failed"));
+      logo.src = uploadedLogo.dataUrl;
+    });
+
+    const canvas = document.createElement("canvas");
+    canvas.width = banner.naturalWidth;
+    canvas.height = banner.naturalHeight;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(banner, 0, 0);
+
+    const position = fieldValue("logoPosition", DEFAULTS.logoPosition);
+    const scalePercent = Number(fieldValue("logoScale", DEFAULTS.logoScale)) || Number(DEFAULTS.logoScale);
+    const logoWidth = canvas.width * (scalePercent / 100);
+    const logoHeight = logoWidth * (logo.naturalHeight / logo.naturalWidth);
+    const paddingX = canvas.width * 0.04;
+    const paddingY = canvas.height * 0.05;
+
+    const positions = {
+      "bottom-left": [paddingX, canvas.height - logoHeight - paddingY],
+      "bottom-right": [canvas.width - logoWidth - paddingX, canvas.height - logoHeight - paddingY],
+      "top-left": [paddingX, paddingY],
+      "top-right": [canvas.width - logoWidth - paddingX, paddingY]
+    };
+    const [logoX, logoY] = positions[position] || positions["bottom-left"];
+    ctx.drawImage(logo, logoX, logoY, logoWidth, logoHeight);
+
+    const dataUrl = canvas.toDataURL("image/png");
+    const link = document.createElement("a");
+    link.href = dataUrl;
+    link.download = "banner-with-logo.png";
+    link.click();
+  } catch (error) {
+    showToastOn(
+      toast,
+      "Không thể ghép file để tải xuống (giới hạn CORS của dịch vụ tạo ảnh). Bản xem trước ở trên đã có logo — bạn có thể chụp màn hình phần đó.",
+      3600
+    );
   }
 }
 

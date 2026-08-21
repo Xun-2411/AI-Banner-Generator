@@ -19,7 +19,7 @@
           </div>
           <div>
             <p class="eyebrow">Studio sáng tạo AI</p>
-            <h1>Trình tạo banner AI</h1>
+            <p class="brand-name">Banner AI</p>
           </div>
         </div>
         <div class="status-pill"><span class="live-dot"></span>Công cụ tạo prompt sẵn sàng</div>
@@ -28,12 +28,12 @@
       <main class="home-main">
         <section class="intro-panel">
           <div class="intro-copy">
-            <p class="kicker">Định hướng sáng tạo • hệ thống prompt chiến dịch</p>
-            <h2>Tạo concept banner cao cấp cho mọi câu chuyện thương hiệu.</h2>
-            <p>
-              Chọn một loại banner phù hợp, điền brief thương hiệu và hệ thống sẽ tạo ra prompt
-              thiết kế chuyên nghiệp theo framework creative direction chuẩn agency.
+            <p class="kicker">Creative direction · Prompt chiến dịch</p>
+            <h1>TẠO PROMPT BANNER RÕ Ý, ĐÚNG CHẤT THƯƠNG HIỆU</h1>
+            <p class="intro-description">
+              Điền brief trong vài phút, nhận một creative direction và prompt thiết kế sẵn sàng để triển khai.
             </p>
+            <a class="intro-cta" href="#creativeStarter">Bắt đầu với brief <span aria-hidden="true">↓</span></a>
           </div>
 
           <div class="intro-stats">
@@ -46,8 +46,8 @@
               <span>Logic prompt</span>
             </div>
             <div>
-              <strong>Sẵn sàng</strong>
-              <span>Cho API hình ảnh</span>
+              <strong>Ready</strong>
+              <span>Tạo prompt & ảnh</span>
             </div>
           </div>
         </section>
@@ -515,51 +515,165 @@
                 <div class="full">
                   <label for="brand">Thương hiệu</label>
                   <input id="brand" name="brand" type="text" placeholder="VD: Lumin Studio" />
+
+                  <div class="brand-assets-row">
+                    <div class="asset-col">
+                      <span class="asset-col-label">Logo</span>
+                      <div class="logo-upload-row">
+                        <input type="file" id="logoFileInput" accept="image/*" hidden />
+                        <button type="button" id="logoUploadBtn" class="logo-upload-btn">Tải logo lên</button>
+                        <div id="logoPreviewWrap" class="logo-preview-wrap" hidden>
+                          <img id="logoPreviewImg" class="logo-preview-img" alt="Logo preview" title="Bấm để đổi logo" />
+                          <button type="button" id="logoRemoveBtn" class="logo-remove-btn" aria-label="Xoá logo">×</button>
+                        </div>
+                      </div>
+                      <span class="asset-col-hint">Tự động lấy màu chủ đạo &amp; chèn logo lên ảnh kết quả</span>
+                    </div>
+
+                    <div class="asset-col">
+                      <span class="asset-col-label">Màu thương hiệu <span class="field-optional">(tuỳ chọn)</span></span>
+                      <div class="color-preset-list" id="colorPresetList">
+                        <button type="button" class="color-preset" data-hex="#E53935" data-name="Đỏ" title="Đỏ · #E53935"><span class="color-preset-dot" style="background:#E53935"></span>Đỏ</button>
+                        <button type="button" class="color-preset" data-hex="#FB8C00" data-name="Cam" title="Cam · #FB8C00"><span class="color-preset-dot" style="background:#FB8C00"></span>Cam</button>
+                        <button type="button" class="color-preset" data-hex="#FDD835" data-name="Vàng" title="Vàng · #FDD835"><span class="color-preset-dot" style="background:#FDD835"></span>Vàng</button>
+                        <button type="button" class="color-preset" data-hex="#43A047" data-name="Lục" title="Lục · #43A047"><span class="color-preset-dot" style="background:#43A047"></span>Lục</button>
+                        <button type="button" class="color-preset" data-hex="#1E88E5" data-name="Lam" title="Lam · #1E88E5"><span class="color-preset-dot" style="background:#1E88E5"></span>Lam</button>
+                        <button type="button" class="color-preset" data-hex="#3949AB" data-name="Chàm" title="Chàm · #3949AB"><span class="color-preset-dot" style="background:#3949AB"></span>Chàm</button>
+                        <button type="button" class="color-preset" data-hex="#8E24AA" data-name="Tím" title="Tím · #8E24AA"><span class="color-preset-dot" style="background:#8E24AA"></span>Tím</button>
+                        <div class="color-swatch-wrap">
+                          <button type="button" class="color-swatch-button" id="colorSwatchButton" title="Tự phối màu" aria-haspopup="true" aria-expanded="false">
+                            <span class="color-swatch-preview" id="colorSwatchPreview"></span>
+                          </button>
+                          <div class="color-picker-panel" id="colorPickerPanel" hidden>
+                            <div class="color-picker-sv" id="colorPickerSV">
+                              <div class="color-picker-sv-thumb" id="colorPickerSVThumb"></div>
+                            </div>
+                            <div class="color-picker-hue" id="colorPickerHue">
+                              <div class="color-picker-hue-thumb" id="colorPickerHueThumb"></div>
+                            </div>
+                            <div class="color-picker-rgb">
+                              <label>R<input type="number" min="0" max="255" id="colorPickerR" inputmode="numeric" /></label>
+                              <label>G<input type="number" min="0" max="255" id="colorPickerG" inputmode="numeric" /></label>
+                              <label>B<input type="number" min="0" max="255" id="colorPickerB" inputmode="numeric" /></label>
+                              <span class="color-picker-hex" id="colorPickerHex">#7D8CFF</span>
+                            </div>
+                            <div class="color-picker-actions">
+                              <button type="button" class="color-confirm-btn color-confirm-cancel" id="colorPickerCancel">Huỷ</button>
+                              <button type="button" class="color-confirm-btn color-confirm-ok" id="colorPickerOk">✓ OK</button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div id="colorChipList" class="color-chip-list"></div>
+                      <input id="colors" name="colors" type="hidden" />
+                    </div>
+                  </div>
+
+                  <div class="logo-placement-row">
+                    <div class="chip-group chip-group-corners" data-chip-group="logoPosition" data-mode="single">
+                      <button type="button" class="chip-corner" data-value="bottom-left" title="Góc dưới trái" aria-label="Logo góc dưới trái"><span class="corner-dot corner-dot-bl"></span></button>
+                      <button type="button" class="chip-corner" data-value="bottom-right" title="Góc dưới phải" aria-label="Logo góc dưới phải"><span class="corner-dot corner-dot-br"></span></button>
+                      <button type="button" class="chip-corner" data-value="top-left" title="Góc trên trái" aria-label="Logo góc trên trái"><span class="corner-dot corner-dot-tl"></span></button>
+                      <button type="button" class="chip-corner" data-value="top-right" title="Góc trên phải" aria-label="Logo góc trên phải"><span class="corner-dot corner-dot-tr"></span></button>
+                    </div>
+                    <input type="hidden" id="logoPosition" name="logoPosition" />
+                    <div class="logo-scale-row">
+                      <label for="logoScale" class="logo-scale-label">Tỉ lệ logo</label>
+                      <input type="range" id="logoScale" name="logoScale" min="4" max="16" step="1" value="8" />
+                      <span id="logoScaleValue" class="logo-scale-value">8%</span>
+                    </div>
+                  </div>
                 </div>
 
-                <div>
-                  <label for="product">Sản phẩm / Chủ thể</label>
+                <div class="full chip-field">
+                  <label>Kích thước banner</label>
+                  <div class="chip-group" data-chip-group="size" data-mode="single">
+                    <button type="button" class="chip-option" data-value="1920 × 700 px">Ngang lớn<small>1920×700 · Web/Hero</small></button>
+                    <button type="button" class="chip-option" data-value="1200 × 628 px">Ngang Ads<small>1200×628 · FB/Google</small></button>
+                    <button type="button" class="chip-option" data-value="1080 × 1080 px">Vuông<small>1080×1080 · Social</small></button>
+                    <button type="button" class="chip-option" data-value="1080 × 1350 px">Dọc<small>1080×1350 · Story</small></button>
+                  </div>
+                  <input type="hidden" id="size" name="size" />
+                </div>
+
+                <div class="full">
+                  <label for="product">Sản phẩm / Dịch vụ muốn quảng cáo</label>
                   <input id="product" name="product" type="text" placeholder="VD: Máy xay sinh tố mini" />
                 </div>
 
-                <div>
-                  <label for="size">Kích thước banner</label>
-                  <input id="size" name="size" type="text" value="1920 × 700 px" />
+                <div class="full chip-field">
+                  <label>Bố cục sản phẩm</label>
+                  <div class="chip-group" data-chip-group="layout" data-mode="single">
+                    <button type="button" class="chip-option chip-option-icon" data-value=""><svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8 1L9.3 6.2L14 8L9.3 9.8L8 15L6.7 9.8L2 8L6.7 6.2L8 1Z" fill="currentColor"/></svg><span>AI tự do sáng tạo</span></button>
+                    <button type="button" class="chip-option chip-option-icon" data-value="center"><svg viewBox="0 0 18 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="1" y="1" width="16" height="12" rx="2" stroke="currentColor" stroke-width="1.2"/><circle cx="9" cy="7" r="2.4" fill="currentColor"/></svg><span>Chính giữa</span></button>
+                    <button type="button" class="chip-option chip-option-icon" data-value="left"><svg viewBox="0 0 18 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="1" y="1" width="16" height="12" rx="2" stroke="currentColor" stroke-width="1.2"/><circle cx="5.5" cy="7" r="2.4" fill="currentColor"/></svg><span>Lệch trái</span></button>
+                    <button type="button" class="chip-option chip-option-icon" data-value="right"><svg viewBox="0 0 18 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="1" y="1" width="16" height="12" rx="2" stroke="currentColor" stroke-width="1.2"/><circle cx="12.5" cy="7" r="2.4" fill="currentColor"/></svg><span>Lệch phải</span></button>
+                    <button type="button" class="chip-option chip-option-icon" data-value="multi"><svg viewBox="0 0 18 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="1" y="1" width="16" height="12" rx="2" stroke="currentColor" stroke-width="1.2"/><circle cx="5" cy="7" r="1.6" fill="currentColor"/><circle cx="9" cy="7" r="1.6" fill="currentColor"/><circle cx="13" cy="7" r="1.6" fill="currentColor"/></svg><span>Nhiều sản phẩm</span></button>
+                  </div>
+                  <input type="hidden" id="layout" name="layout" />
+                </div>
+
+                <div class="full chip-field">
+                  <label>Đối tượng khách hàng <span class="field-optional">(tuỳ chọn)</span></label>
+                  <div class="chip-group" data-chip-group="audience" data-mode="multi">
+                    <button type="button" class="chip-option" data-value="Gen Z, giới trẻ năng động">Gen Z / Giới trẻ</button>
+                    <button type="button" class="chip-option" data-value="dân văn phòng">Dân văn phòng</button>
+                    <button type="button" class="chip-option" data-value="gia đình, phụ huynh">Gia đình</button>
+                    <button type="button" class="chip-option" data-value="doanh nghiệp (B2B)">Doanh nghiệp</button>
+                    <button type="button" class="chip-option" data-value="phụ nữ">Phụ nữ</button>
+                    <button type="button" class="chip-option" data-value="người cao tuổi">Người cao tuổi</button>
+                  </div>
+                  <input type="hidden" id="audience" name="audience" />
+                </div>
+
+                <div class="full chip-field">
+                  <label>Mục tiêu banner <span class="field-optional">(tuỳ chọn)</span></label>
+                  <div class="chip-group" data-chip-group="goal" data-mode="single">
+                    <button type="button" class="chip-option" data-value="">Chưa xác định</button>
+                    <button type="button" class="chip-option" data-value="tăng lượt click">Tăng click</button>
+                    <button type="button" class="chip-option" data-value="tăng nhận diện thương hiệu">Nhận diện thương hiệu</button>
+                    <button type="button" class="chip-option" data-value="ra mắt sản phẩm mới">Ra mắt sản phẩm</button>
+                    <button type="button" class="chip-option" data-value="thúc đẩy mua hàng">Thúc đẩy mua hàng</button>
+                  </div>
+                  <input type="hidden" id="goal" name="goal" />
                 </div>
 
                 <div class="full">
-                  <label for="message">Thông điệp chính</label>
-                  <textarea id="message" name="message" placeholder="VD: Năng lượng mới cho từng ngày bận rộn"></textarea>
+                  <label for="message">Nội dung / thông điệp chính</label>
+                  <textarea id="message" name="message" placeholder="VD: Máy xay giúp bạn có ly sinh tố tươi mỗi sáng chỉ trong 30 giây."></textarea>
                 </div>
 
-                <div>
-                  <label for="cta">CTA</label>
-                  <input id="cta" name="cta" type="text" placeholder="VD: Khám phá ngay" />
+                <div class="full chip-field">
+                  <label>Phong cách mong muốn <span class="field-optional">(tuỳ chọn)</span></label>
+                  <div class="chip-group" data-chip-group="styleTags" data-mode="multi">
+                    <button type="button" class="chip-option" data-value="tối giản">Tối giản</button>
+                    <button type="button" class="chip-option" data-value="sang trọng">Sang trọng</button>
+                    <button type="button" class="chip-option" data-value="trẻ trung, năng động">Trẻ trung</button>
+                    <button type="button" class="chip-option" data-value="ấm áp, tự nhiên">Ấm áp</button>
+                    <button type="button" class="chip-option" data-value="hiện đại, công nghệ">Hiện đại</button>
+                    <button type="button" class="chip-option" data-value="cổ điển">Cổ điển</button>
+                    <button type="button" class="chip-option chip-custom" data-custom-trigger="true" data-placeholder="Nhập phong cách riêng...">+ Khác</button>
+                  </div>
+                  <input type="hidden" id="styleTags" name="styleTags" />
                 </div>
 
-                <div>
-                  <label for="colors">Màu sắc mong muốn</label>
-                  <input id="colors" name="colors" type="text" placeholder="VD: Ivory, cobalt blue, charcoal" />
-                </div>
-
-                <div>
-                  <label for="style">Phong cách</label>
-                  <input id="style" name="style" type="text" placeholder="VD: Premium minimal cinematic" />
-                </div>
-
-                <div>
-                  <label for="audience">Đối tượng khách hàng</label>
-                  <input id="audience" name="audience" type="text" placeholder="VD: Người trẻ năng động, urban lifestyle" />
+                <div class="full chip-field">
+                  <label>CTA nhanh <span class="field-optional">(tuỳ chọn)</span></label>
+                  <div class="chip-group" data-chip-group="cta" data-mode="single">
+                    <button type="button" class="chip-option" data-value="">Không chọn</button>
+                    <button type="button" class="chip-option" data-value="Mua ngay">Mua ngay</button>
+                    <button type="button" class="chip-option" data-value="Khám phá ngay">Khám phá ngay</button>
+                    <button type="button" class="chip-option" data-value="Đăng ký ngay">Đăng ký ngay</button>
+                    <button type="button" class="chip-option" data-value="Xem thêm">Xem thêm</button>
+                    <button type="button" class="chip-option" data-value="Đặt hàng ngay">Đặt hàng ngay</button>
+                    <button type="button" class="chip-option chip-custom" data-custom-trigger="true" data-placeholder="Nhập CTA riêng...">+ Khác</button>
+                  </div>
+                  <input type="hidden" id="cta" name="cta" />
                 </div>
 
                 <div class="full">
-                  <label for="goal">Mục tiêu banner</label>
-                  <textarea id="goal" name="goal" placeholder="VD: Nâng cao nhận diện thương hiệu và tăng CTR vào landing page"></textarea>
-                </div>
-
-                <div class="full">
-                  <label for="additional">Thông tin bổ sung</label>
-                  <textarea id="additional" name="additional" placeholder="VD: Ưu đãi hấp dẫn, sản phẩm series, highlight feature, hoặc tone yêu thích"></textarea>
+                  <label for="additional">Ghi chú thêm <span class="field-optional">(tuỳ chọn)</span></label>
+                  <textarea id="additional" name="additional" placeholder="Chỉ cần điền nếu có yêu cầu đặc biệt khác chưa nằm trong các lựa chọn ở trên."></textarea>
                 </div>
               </div>
 
@@ -598,8 +712,12 @@
               <p id="imageStatus" class="image-status">Nhấn Generate Image để tạo hình từ brief hiện tại.</p>
               <div class="image-canvas">
                 <img id="generatedImage" alt="Generated banner preview" hidden />
+                <img id="logoOverlayImg" class="logo-overlay-img" alt="Logo overlay" hidden />
               </div>
-              <a id="openImageLink" class="image-link" href="#" target="_blank" rel="noopener" hidden>Mở hình đầy đủ</a>
+              <div class="image-link-row">
+                <a id="openImageLink" class="image-link" href="#" target="_blank" rel="noopener" hidden>Mở hình đầy đủ</a>
+                <button type="button" id="downloadWithLogoBtn" class="image-link download-with-logo-btn" hidden>Tải ảnh kèm logo</button>
+              </div>
             </div>
           </section>
         </div>
